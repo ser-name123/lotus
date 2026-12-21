@@ -233,6 +233,22 @@ button:focus-visible {
   height: auto;
 }
 
+.page--scroll .page-transition {
+  padding-bottom: clamp(76px, 6.8vw, 98px);
+}
+
+.page--scroll .site-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.03);
+}
+
 /* =========================================
    Section A: Sticky Glass Top Navigation Bar
    ========================================= */
@@ -1157,7 +1173,7 @@ button:focus-visible {
 .back-to-top {
   position: fixed;
   right: clamp(16px, 2vw, 28px);
-  bottom: clamp(20px, 2.5vw, 32px);
+  bottom: clamp(88px, 8vw, 114px);
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1297,29 +1313,45 @@ button:focus-visible {
     object-position: center 42%;
   }
 
-  .page--home .site-footer {
+  .page--home .site-footer,
+  .page--scroll .site-footer {
     padding: 8px var(--side-padding) calc(10px + env(safe-area-inset-bottom, 0px));
     gap: 8px;
   }
 
-  .page--home .footer-emblem-img {
-    width: 140px;
+  .page--home .footer-emblem-img,
+  .page--scroll .footer-emblem-img {
+    width: 135px;
   }
 
   .page--home .footer-links-group,
   .page--home .footer-links-group--center,
-  .page--home .footer-links-group--right {
+  .page--home .footer-links-group--right,
+  .page--scroll .footer-links-group,
+  .page--scroll .footer-links-group--center,
+  .page--scroll .footer-links-group--right {
     gap: 4px 12px;
   }
 
-  .page--home .footer-links-group--right {
+  .page--home .footer-links-group--right,
+  .page--scroll .footer-links-group--right {
     padding-top: 4px;
   }
 
   .page--home .footer-link,
-  .page--home .footer-text-item {
+  .page--home .footer-text-item,
+  .page--scroll .footer-link,
+  .page--scroll .footer-text-item {
     font-size: 10.5px;
     line-height: 1.4;
+  }
+
+  .page--scroll .page-transition {
+    padding-bottom: 148px;
+  }
+
+  .back-to-top {
+    bottom: 152px;
   }
 
   .store-banner {
