@@ -14,12 +14,12 @@ const SHOP_SUBMENU = [
 ]
 
 const MOBILE_SECONDARY_LINKS = [
-  { label: 'A LIL MORE OF US', href: '#about' },
-  { label: 'DAYDREAMING', href: '#daydreaming' },
-  { label: 'PEOPLE', href: '#people' },
-  { label: 'IN-STORE SERVICES', href: '#in-store-services' },
-  { label: 'INSTAGRAM', href: '#instagram' },
-  { label: 'CONNECT', href: '#connect' },
+  { label: 'A LIL MORE OF US', href: '#about', isRoute: false },
+  { label: 'DAYDREAMING', href: '#daydreaming', isRoute: false },
+  { label: 'PEOPLE', href: '/people', isRoute: true },
+  { label: 'IN-STORE SERVICES', href: '#in-store-services', isRoute: false },
+  { label: 'INSTAGRAM', href: '#instagram', isRoute: false },
+  { label: 'CONNECT', href: '#connect', isRoute: false },
 ]
 
 interface HeaderProps {
@@ -378,7 +378,13 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                 key={item.label}
                 href={item.href}
                 className="mobile-secondary-link"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => {
+                  if (item.isRoute) {
+                    handleRouteClick(e, item.href)
+                  } else {
+                    closeMobileMenu()
+                  }
+                }}
               >
                 {item.label}
               </a>

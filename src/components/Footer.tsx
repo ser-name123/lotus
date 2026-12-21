@@ -1,11 +1,27 @@
+import type { MouseEvent as ReactMouseEvent } from 'react'
+
 const FOOTER_PRIMARY_LINKS = [
-  { label: 'A LIL MORE OF US', href: '#about' },
-  { label: 'DAYDREAMING', href: '#daydreaming' },
-  { label: 'PEOPLE', href: '#people' },
-  { label: 'IN-STORE SERVICES', href: '#in-store-services' },
+  { label: 'A LIL MORE OF US', href: '#about', isRoute: false },
+  { label: 'DAYDREAMING', href: '#daydreaming', isRoute: false },
+  { label: 'PEOPLE', href: '/people', isRoute: true },
+  { label: 'IN-STORE SERVICES', href: '#in-store-services', isRoute: false },
 ]
 
-export function Footer() {
+interface FooterProps {
+  onNavigate: (path: string) => void
+}
+
+export function Footer({ onNavigate }: FooterProps) {
+  const handleLinkClick = (
+    e: ReactMouseEvent<HTMLAnchorElement>,
+    href: string,
+    isRoute: boolean,
+  ) => {
+    if (!isRoute) return
+    e.preventDefault()
+    onNavigate(href)
+  }
+
   return (
     <footer className="site-footer">
       <div className="footer-emblem">
@@ -26,6 +42,7 @@ export function Footer() {
             href={link.href}
             className="footer-link"
             data-text={link.label}
+            onClick={(e) => handleLinkClick(e, link.href, link.isRoute)}
           >
             {link.label}
           </a>

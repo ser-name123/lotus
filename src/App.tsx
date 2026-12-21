@@ -6,6 +6,7 @@ import { JaipurStorePage } from './pages/JaipurStorePage'
 import { EventsPage } from './pages/EventsPage'
 import { EventRegisterPage } from './pages/EventRegisterPage'
 import { ShopPage } from './pages/ShopPage'
+import { PeoplePage } from './pages/PeoplePage'
 
 function normalizePath(pathname: string) {
   const cleaned = pathname.replace(/\/+$/, '') || '/'
@@ -42,6 +43,7 @@ function App() {
     currentPath === '/events' ||
     currentPath === '/shop' ||
     currentPath === '/gift-card' ||
+    currentPath === '/people' ||
     isEventDetail
 
   const renderPage = () => {
@@ -50,6 +52,7 @@ function App() {
     if (currentPath === '/shop' || currentPath === '/gift-card') {
       return <ShopPage />
     }
+    if (currentPath === '/people') return <PeoplePage />
     if (isEventDetail) {
       const slug = currentPath.slice('/events/'.length)
       return <EventRegisterPage slug={slug} onNavigate={navigate} />
@@ -66,7 +69,7 @@ function App() {
       <div key={currentPath} className="page-transition">
         {renderPage()}
       </div>
-      <Footer />
+      <Footer onNavigate={navigate} />
     </div>
   )
 }
