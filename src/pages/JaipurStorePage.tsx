@@ -75,13 +75,13 @@ export function JaipurStorePage() {
               in jaipur.
             </p>
 
-            <blockquote
+            <p
               className="store-highlight"
-              data-reveal="quote"
+              data-reveal
               style={{ '--reveal-delay': '120ms' } as CSSProperties}
             >
               Filled with handmade pieces, stories, and lots of love.
-            </blockquote>
+            </p>
 
             <div className="store-paragraphs-group">
               <p
@@ -125,7 +125,7 @@ export function JaipurStorePage() {
 
           <p
             className="store-closing-line"
-            data-reveal="quote"
+            data-reveal
             style={{ '--reveal-delay': '100ms' } as CSSProperties}
           >
             A space rooted in craftsmanship, community, and the stories.
@@ -162,13 +162,13 @@ export function JaipurStorePage() {
 
           <div className="store-contact-block">
             <p className="store-contact-row">
-              <span className="store-contact-label">Phone:</span>{' '}
+              Phone:{' '}
               <a href="tel:+919809897687" className="store-contact-link">
                 +91 9809897687
               </a>
             </p>
             <p className="store-contact-row">
-              <span className="store-contact-label">Email:</span>{' '}
+              Email:{' '}
               <a
                 href="mailto:lotusvedaaa@gmail.com"
                 className="store-contact-link"
@@ -177,8 +177,7 @@ export function JaipurStorePage() {
               </a>
             </p>
             <p className="store-contact-row">
-              <span className="store-contact-label">Opening hours:</span> All
-              days , 10.00am - 8.00pm
+              Opening hours: All days , 10.00am - 8.00pm
             </p>
           </div>
         </div>
@@ -195,23 +194,18 @@ export function JaipurStorePage() {
                 className="store-service-item"
                 style={{ '--item-index': index } as CSSProperties}
               >
-                <span className="store-service-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="store-service-name">{service}</span>
+                {service}
               </li>
             ))}
           </ul>
 
-          <div className="store-accessibility" aria-label="Accessibility">
-            <span className="store-badge" data-reveal>
-              <span className="store-badge-dot" aria-hidden="true" />
-              <span>Pet friendly</span>
-            </span>
-            <span className="store-badge store-badge--delay" data-reveal>
-              <span className="store-badge-dot" aria-hidden="true" />
-              <span>Wheelchair friendly</span>
-            </span>
+          <div
+            className="store-accessibility"
+            aria-label="Accessibility"
+            data-reveal
+          >
+            <p>Pet friendly</p>
+            <p>Wheelchair friendly</p>
           </div>
 
           <div className="store-more-wrap" data-reveal>

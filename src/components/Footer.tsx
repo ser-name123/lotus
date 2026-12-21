@@ -21,15 +21,22 @@ export function Footer() {
         aria-label="Footer navigation"
       >
         {FOOTER_PRIMARY_LINKS.map((link) => (
-          <a key={link.label} href={link.href} className="footer-link">
+          <a
+            key={link.label}
+            href={link.href}
+            className="footer-link"
+            data-text={link.label}
+          >
             {link.label}
           </a>
         ))}
       </nav>
 
       <div className="footer-links-group footer-links-group--right">
-        <span className="footer-text-item">INSTAGRAM</span>
-        <a href="#connect" className="footer-link">
+        <a href="#instagram" className="footer-link" data-text="INSTAGRAM">
+          INSTAGRAM
+        </a>
+        <a href="#connect" className="footer-link" data-text="CONNECT">
           CONNECT
         </a>
       </div>
