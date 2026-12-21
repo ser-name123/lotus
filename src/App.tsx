@@ -7,6 +7,10 @@ import { EventsPage } from './pages/EventsPage'
 import { EventRegisterPage } from './pages/EventRegisterPage'
 import { ShopPage } from './pages/ShopPage'
 import { PeoplePage } from './pages/PeoplePage'
+import { AboutPage } from './pages/AboutPage'
+import { DaydreamingPage } from './pages/DaydreamingPage'
+import { InStoreServicesPage } from './pages/InStoreServicesPage'
+import { ConnectPage } from './pages/ConnectPage'
 
 function normalizePath(pathname: string) {
   const cleaned = pathname.replace(/\/+$/, '') || '/'
@@ -44,15 +48,27 @@ function App() {
     currentPath === '/shop' ||
     currentPath === '/gift-card' ||
     currentPath === '/people' ||
+    currentPath === '/about' ||
+    currentPath === '/daydreaming' ||
+    currentPath === '/in-store-services' ||
+    currentPath === '/connect' ||
     isEventDetail
 
   const renderPage = () => {
-    if (currentPath === '/jaipur-store') return <JaipurStorePage />
+    if (currentPath === '/jaipur-store') {
+      return <JaipurStorePage onNavigate={navigate} />
+    }
     if (currentPath === '/events') return <EventsPage onNavigate={navigate} />
     if (currentPath === '/shop' || currentPath === '/gift-card') {
       return <ShopPage />
     }
     if (currentPath === '/people') return <PeoplePage />
+    if (currentPath === '/about') return <AboutPage />
+    if (currentPath === '/daydreaming') return <DaydreamingPage />
+    if (currentPath === '/in-store-services') {
+      return <InStoreServicesPage onNavigate={navigate} />
+    }
+    if (currentPath === '/connect') return <ConnectPage />
     if (isEventDetail) {
       const slug = currentPath.slice('/events/'.length)
       return <EventRegisterPage slug={slug} onNavigate={navigate} />

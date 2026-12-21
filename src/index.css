@@ -418,7 +418,6 @@ button:focus-visible {
   color: var(--text-primary);
   font-weight: 600;
   font-variation-settings: 'wght' 600;
-  padding-left: 24px;
 }
 
 .nav-submenu-link:hover .nav-submenu-arrow {
@@ -1024,10 +1023,6 @@ button:focus-visible {
   color: var(--text-primary);
 }
 
-.store-service-item:hover {
-  padding-left: 6px;
-}
-
 .store-accessibility {
   margin-top: clamp(20px, 2.4vw, 32px);
   font-size: clamp(13.5px, 0.94vw, 15px);
@@ -1269,12 +1264,17 @@ button:focus-visible {
 
 .event-experience-link {
   display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
   font-size: clamp(12px, 0.88vw, 13.5px);
   font-weight: 300;
   font-variation-settings: 'wght' 300;
   line-height: 1.5;
   color: var(--text-primary);
   text-decoration: none;
+  cursor: pointer;
   transition: font-variation-settings 0.18s ease, font-weight 0.18s ease;
 }
 
@@ -1282,6 +1282,21 @@ button:focus-visible {
   font-weight: 600;
   font-variation-settings: 'wght' 600;
   text-decoration: none;
+}
+
+.event-modal-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: #f3f1ee;
+  margin-bottom: 18px;
+}
+
+.event-modal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* =========================================
@@ -2427,6 +2442,685 @@ button:focus-visible {
   display: block;
 }
 
+/* =========================================
+   A Lil More Of Us Page (Readymag /5/ Match)
+   ========================================= */
+.about-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.about-opening-canvas {
+  width: 100%;
+  min-height: clamp(280px, 38vw, 540px);
+  padding: clamp(24px, 2.6vw, 40px) clamp(20px, 8.6vw, 128px)
+    clamp(20px, 2.2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.about-opening-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.about-title {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: clamp(20px, 1.5vw, 25px);
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  color: var(--text-primary);
+}
+
+.about-title-thin {
+  font-weight: 100;
+  font-variation-settings: 'wght' 100;
+}
+
+.about-title-light {
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+}
+
+.about-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: var(--nav-font-size);
+  line-height: 1.55;
+  color: var(--text-primary);
+  margin-right: clamp(0px, 4.5vw, 84px);
+}
+
+.about-meta-light {
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+}
+
+.about-meta-medium {
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+}
+
+.about-opening-subcaption {
+  font-size: var(--nav-font-size);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.6;
+  color: var(--text-primary);
+  padding-top: clamp(64px, 12vw, 180px);
+}
+
+/* Seamless Edge-to-Edge Photo Journal (Zero Gutters) */
+.about-journal-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.journal-bento-top {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  gap: 0;
+  align-items: stretch;
+}
+
+.journal-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.journal-col-right {
+  display: grid;
+  grid-template-rows: 29% 35% 36%;
+  gap: 0;
+}
+
+.journal-subrow {
+  display: grid;
+  grid-template-columns: 62% 38%;
+  gap: 0;
+  height: 100%;
+}
+
+.journal-tile {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.journal-tile--left-1,
+.journal-tile--left-2 {
+  aspect-ratio: 3 / 4;
+}
+
+.journal-tile--right-1,
+.journal-tile--right-2,
+.journal-tile--sub-1,
+.journal-tile--sub-2 {
+  height: 100%;
+}
+
+.journal-tile--banner {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.journal-bento-bottom {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38% 62%;
+  gap: 0;
+  align-items: stretch;
+}
+
+.journal-tile--bottom-1 {
+  aspect-ratio: 3 / 4;
+}
+
+.journal-tile--bottom-2 {
+  height: 100%;
+}
+
+.journal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.35s var(--ease-editorial);
+}
+
+.journal-tile:hover .journal-img {
+  opacity: 0.3;
+}
+
+.journal-caption {
+  position: absolute;
+  left: clamp(18px, 2.4vw, 36px);
+  z-index: 2;
+  font-size: clamp(12.5px, 0.92vw, 14px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  line-height: 1.55;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.journal-caption--mid {
+  top: 42%;
+}
+
+.journal-caption--bottom {
+  bottom: clamp(18px, 2.2vw, 32px);
+}
+
+.journal-caption-gap {
+  margin-top: 14px;
+}
+
+.journal-numeral {
+  position: absolute;
+  top: clamp(10px, 1.4vw, 22px);
+  right: clamp(14px, 1.8vw, 28px);
+  z-index: 2;
+  font-size: clamp(44px, 4.8vw, 72px);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  line-height: 1;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+/* =========================================
+   Daydreaming Page (Readymag Match)
+   ========================================= */
+.daydreaming-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding-bottom: clamp(80px, 12vw, 180px);
+}
+
+.daydreaming-title {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: clamp(20px, 1.5vw, 25px);
+  line-height: 1.38;
+  letter-spacing: 0.015em;
+  color: var(--text-primary);
+}
+
+.daydreaming-title-line {
+  display: block;
+}
+
+.daydreaming-topics-section {
+  width: 100%;
+  padding: clamp(64px, 11vw, 165px) clamp(20px, 8.6vw, 128px)
+    clamp(24px, 2.8vw, 42px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.daydreaming-topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  font-size: clamp(11.5px, 0.85vw, 13px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.daydreaming-topic-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.daydreaming-topic-sep {
+  margin: 0 clamp(8px, 1vw, 14px);
+  font-weight: 200;
+}
+
+.daydreaming-grid-section {
+  width: 100%;
+}
+
+.daydreaming-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.daydreaming-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(32px, 3.6vw, 54px) clamp(24px, 4.4vw, 68px);
+  border-right: 1px solid var(--border-hairline);
+  min-height: clamp(240px, 22vw, 310px);
+}
+
+.daydreaming-card:last-child {
+  border-right: none;
+}
+
+.daydreaming-card-num {
+  display: block;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--text-primary);
+  margin-bottom: clamp(14px, 1.5vw, 22px);
+}
+
+.daydreaming-card-title {
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--text-primary);
+  margin-bottom: clamp(10px, 1.2vw, 16px);
+}
+
+.daydreaming-card-excerpt {
+  font-size: clamp(12.5px, 0.9vw, 13.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.daydreaming-card-footer {
+  margin-top: clamp(22px, 2.4vw, 34px);
+}
+
+.daydreaming-read-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: clamp(12.5px, 0.9vw, 13.5px);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  line-height: 1.6;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: font-variation-settings 0.16s ease, font-weight 0.16s ease;
+}
+
+.daydreaming-read-btn::before {
+  content: attr(data-text);
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+  height: 0;
+  visibility: hidden;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.daydreaming-read-btn:hover {
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+}
+
+/* Journal Reader Modal */
+.journal-reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: pageFadeIn 0.24s var(--ease-editorial) both;
+}
+
+.journal-reader-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: 84dvh;
+  overflow-y: auto;
+  background-color: var(--bg-page);
+  border: 1px solid var(--text-primary);
+  padding: clamp(24px, 3vw, 40px);
+}
+
+.journal-reader-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.journal-reader-meta {
+  font-size: 11.5px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.journal-reader-title {
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  margin: 22px 0 16px;
+}
+
+.journal-reader-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+
+/* =========================================
+   In-Store Services Page (Readymag /9/ Match)
+   ========================================= */
+.services-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding-bottom: clamp(72px, 10vw, 148px);
+}
+
+.services-intro-section {
+  width: 100%;
+  padding: clamp(36px, 4.4vw, 64px) clamp(20px, 8.6vw, 128px)
+    clamp(32px, 4vw, 56px);
+}
+
+.services-intro-copy {
+  max-width: 72%;
+  font-size: clamp(13px, 0.92vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.services-hero-section {
+  width: 100%;
+  padding-bottom: clamp(56px, 7.5vw, 112px);
+}
+
+.services-hero-frame {
+  width: 100%;
+  aspect-ratio: 785 / 304;
+  overflow: hidden;
+  background-color: #f3f1ee;
+}
+
+.services-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.95s var(--ease-editorial);
+}
+
+.services-hero-frame:hover .services-hero-img {
+  transform: scale(1.02);
+}
+
+[data-reveal='curtain'] .services-hero-img {
+  transform: scale(1.05);
+}
+
+[data-reveal='curtain'].is-revealed .services-hero-img {
+  transform: scale(1);
+}
+
+.services-grid-section {
+  width: 100%;
+}
+
+.services-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border-hairline);
+}
+
+.services-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(32px, 3.6vw, 52px) clamp(24px, 4.2vw, 62px);
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  min-height: clamp(270px, 24vw, 350px);
+}
+
+.services-card:nth-child(3n) {
+  border-right: none;
+}
+
+.services-card-num {
+  display: block;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--text-primary);
+  margin-bottom: clamp(14px, 1.5vw, 22px);
+}
+
+.services-card-title {
+  font-size: clamp(14.5px, 1.15vw, 17px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--text-primary);
+  margin-bottom: clamp(10px, 1.2vw, 16px);
+}
+
+.services-card-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: clamp(12.5px, 0.9vw, 13.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.services-card-footer {
+  margin-top: clamp(24px, 2.6vw, 36px);
+}
+
+.services-more-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: clamp(11.5px, 0.84vw, 13px);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: font-variation-settings 0.16s ease, font-weight 0.16s ease;
+}
+
+.services-more-btn::before {
+  content: attr(data-text);
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+  height: 0;
+  visibility: hidden;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.services-more-btn:hover {
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+}
+
+.services-modal-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+  margin-bottom: 22px;
+}
+
+.services-enquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.services-enquiry-done {
+  padding: 16px;
+  border: 1px solid var(--text-primary);
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.services-enquiry-done-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.services-modal-contact {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+/* =========================================
+   Connect Page (Readymag /10/ Match)
+   ========================================= */
+.connect-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding-bottom: clamp(72px, 10vw, 148px);
+}
+
+.connect-directory {
+  width: 100%;
+  padding: clamp(44px, 5.5vw, 84px) clamp(20px, 8.6vw, 128px) 0
+    clamp(20px, 15vw, 216px);
+}
+
+.connect-column {
+  width: 100%;
+  max-width: 590px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 5vw, 68px);
+}
+
+.connect-heading {
+  font-size: clamp(12px, 0.88vw, 13.5px);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  color: var(--text-primary);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.connect-body {
+  font-size: clamp(13px, 0.92vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.connect-subblock {
+  margin-top: 14px;
+}
+
+.connect-address {
+  font-style: normal;
+}
+
+.connect-directions-wrap {
+  margin-top: clamp(22px, 2.4vw, 32px);
+}
+
+.connect-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: font-variation-settings 0.16s ease, font-weight 0.16s ease;
+}
+
+.connect-link:hover {
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+  text-decoration: none;
+}
+
 /* Minimalist Floating Back-to-Top Button */
 .back-to-top {
   position: fixed;
@@ -2568,6 +3262,26 @@ button:focus-visible {
 
   .essay-mosaic-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .services-intro-section {
+    padding: 32px 36px 28px;
+  }
+
+  .services-intro-copy {
+    max-width: 100%;
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .services-card:nth-child(3n) {
+    border-right: 1px solid var(--border-hairline);
+  }
+
+  .services-card:nth-child(2n) {
+    border-right: none;
   }
 
   .site-footer {
@@ -2785,6 +3499,116 @@ button:focus-visible {
   .essay-mosaic-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0 var(--side-padding);
+  }
+
+  .about-opening-canvas {
+    min-height: 220px;
+    padding: 24px var(--side-padding) 20px;
+  }
+
+  .about-opening-top {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .about-meta {
+    margin-right: 0;
+  }
+
+  .about-opening-subcaption {
+    padding-top: 44px;
+  }
+
+  .journal-bento-top,
+  .journal-bento-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-col-right {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .journal-tile--right-1 {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .journal-tile--right-2 {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .journal-subrow {
+    height: auto;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .journal-tile--sub-1,
+  .journal-tile--sub-2 {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .journal-tile--bottom-2 {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .daydreaming-topics-section {
+    padding: 36px var(--side-padding) 20px;
+  }
+
+  .daydreaming-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .daydreaming-card {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 28px var(--side-padding);
+    min-height: 0;
+  }
+
+  .daydreaming-card:last-child {
+    border-bottom: none;
+  }
+
+  .services-intro-section {
+    padding: 28px var(--side-padding) 24px;
+  }
+
+  .services-intro-copy {
+    max-width: 100%;
+  }
+
+  .services-hero-section {
+    padding-bottom: 36px;
+  }
+
+  .services-hero-frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .services-card,
+  .services-card:nth-child(3n),
+  .services-card:nth-child(2n) {
+    border-right: none;
+    padding: 28px var(--side-padding);
+    min-height: 0;
+  }
+
+  .connect-directory {
+    padding: 32px var(--side-padding) 0;
+  }
+
+  .connect-column {
+    max-width: 100%;
+    gap: 36px;
   }
 
   .site-footer {

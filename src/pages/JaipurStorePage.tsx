@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
 const IN_STORE_SERVICES = [
@@ -17,7 +17,11 @@ const IN_STORE_SERVICES = [
   'Chai espresso and books',
 ]
 
-export function JaipurStorePage() {
+interface JaipurStorePageProps {
+  onNavigate: (path: string) => void
+}
+
+export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
   const [showTopBtn, setShowTopBtn] = useState(false)
 
@@ -27,6 +31,11 @@ export function JaipurStorePage() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  const handleMoreInfoClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    onNavigate('/in-store-services')
+  }
 
   return (
     <main className="store-page" ref={pageRef}>
@@ -209,7 +218,11 @@ export function JaipurStorePage() {
           </div>
 
           <div className="store-more-wrap" data-reveal>
-            <a href="#in-store-services" className="store-underlined-link">
+            <a
+              href="/in-store-services"
+              className="store-underlined-link"
+              onClick={handleMoreInfoClick}
+            >
               <span>FOR MORE INFORMATION CLICK HERE</span>
               <span className="store-link-arrow" aria-hidden="true">
                 →

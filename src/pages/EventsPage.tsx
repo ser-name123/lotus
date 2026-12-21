@@ -1,8 +1,25 @@
-import { useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
+import { createPortal } from 'react-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { UPCOMING_EVENTS } from '../data/events'
 
-const PAST_EVENTS = [
+interface PastEventItem {
+  id: string
+  image: string
+  imageAlt: string
+  title: string
+  date: string
+  cta: string
+  objectPosition: string
+  story: string
+}
+
+const PAST_EVENTS: PastEventItem[] = [
   {
     id: 'past-1',
     image: '/assets/event-past-1.jpg',
@@ -11,6 +28,8 @@ const PAST_EVENTS = [
     date: '12.12.2026',
     cta: 'CLICK HERE TO SEE THE EXPERIENCE',
     objectPosition: 'center 70%',
+    story:
+      'An intimate afternoon of slow stitching with Kate Cunich inside the Lotus Veda Jaipur flagship store — exploring meditative hand-stitching, natural cotton swatches, conversation, and warm cups of chai.',
   },
   {
     id: 'past-2',
@@ -20,6 +39,8 @@ const PAST_EVENTS = [
     date: '12.12.2026',
     cta: 'CLICK HERE TO SEE THE EXPERIENCE',
     objectPosition: 'center center',
+    story:
+      'Working with indigo-dyed threads, wooden bobbins, and our studio textile library, guests created personal stitched compositions rooted in quiet observation and slow craft.',
   },
   {
     id: 'past-3',
@@ -29,6 +50,8 @@ const PAST_EVENTS = [
     date: '12.12.2026',
     cta: 'CLICK HERE TO SEE THE EXPERIENCE',
     objectPosition: 'center 70%',
+    story:
+      'Gathered on cotton floor cushions beside sunlit sheer curtains, makers and visitors shared stories, stitches, and mithai — celebrating community around handmade textiles.',
   },
 ]
 
@@ -38,6 +61,7 @@ interface EventsPageProps {
 
 export function EventsPage({ onNavigate }: EventsPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [selectedPast, setSelectedPast] = useState<PastEventItem | null>(null)
   const [showTopBtn, setShowTopBtn] = useState(false)
 
   useEffect(() => {
@@ -46,6 +70,22 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  useEffect(() => {
+    if (!selectedPast) {
+      document.body.style.overflow = ''
+      return
+    }
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedPast(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [selectedPast])
 
   const handleRegisterClick = (
     e: ReactMouseEvent<HTMLAnchorElement>,
@@ -181,14 +221,64 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
               </div>
 
               <div className="event-past-cta-wrap">
-                <a href="#experience" className="event-experience-link">
+                <button
+                  type="button"
+                  className="event-experience-link"
+                  onClick={() => setSelectedPast(event)}
+                >
                   {event.cta}
-                </a>
+                </button>
               </div>
             </article>
           ))}
         </div>
       </section>
+
+      {selectedPast &&
+        createPortal(
+          <div
+            className="journal-reader-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPast.title}
+            onClick={() => setSelectedPast(null)}
+          >
+            <article
+              className="journal-reader-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="journal-reader-top">
+                <span className="journal-reader-meta">
+                  PAST EVENT · {selectedPast.date}
+                </span>
+                <button
+                  type="button"
+                  className="gallery-lightbox-close"
+                  onClick={() => setSelectedPast(null)}
+                >
+                  CLOSE ×
+                </button>
+              </div>
+
+              <h2 className="journal-reader-title">
+                {selectedPast.title.replace(/:$/, '')}
+              </h2>
+
+              <div className="event-modal-photo">
+                <img
+                  src={selectedPast.image}
+                  alt={selectedPast.imageAlt}
+                  style={{ objectPosition: selectedPast.objectPosition }}
+                />
+              </div>
+
+              <div className="journal-reader-copy">
+                <p>{selectedPast.story}</p>
+              </div>
+            </article>
+          </div>,
+          document.body,
+        )}
 
       <button
         type="button"

@@ -1,10 +1,10 @@
 import type { MouseEvent as ReactMouseEvent } from 'react'
 
 const FOOTER_PRIMARY_LINKS = [
-  { label: 'A LIL MORE OF US', href: '#about', isRoute: false },
-  { label: 'DAYDREAMING', href: '#daydreaming', isRoute: false },
+  { label: 'A LIL MORE OF US', href: '/about', isRoute: true },
+  { label: 'DAYDREAMING', href: '/daydreaming', isRoute: true },
   { label: 'PEOPLE', href: '/people', isRoute: true },
-  { label: 'IN-STORE SERVICES', href: '#in-store-services', isRoute: false },
+  { label: 'IN-STORE SERVICES', href: '/in-store-services', isRoute: true },
 ]
 
 interface FooterProps {
@@ -50,10 +50,21 @@ export function Footer({ onNavigate }: FooterProps) {
       </nav>
 
       <div className="footer-links-group footer-links-group--right">
-        <a href="#instagram" className="footer-link" data-text="INSTAGRAM">
+        <a
+          href="https://www.instagram.com/lotusveda/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="footer-link"
+          data-text="INSTAGRAM"
+        >
           INSTAGRAM
         </a>
-        <a href="#connect" className="footer-link" data-text="CONNECT">
+        <a
+          href="/connect"
+          className="footer-link"
+          data-text="CONNECT"
+          onClick={(e) => handleLinkClick(e, '/connect', true)}
+        >
           CONNECT
         </a>
       </div>

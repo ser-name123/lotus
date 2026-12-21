@@ -7,19 +7,23 @@ import {
 
 const SHOP_SUBMENU = [
   { label: 'Events', href: '/events', isRoute: true },
-  { label: 'Service packages', href: '/shop', isRoute: true },
+  { label: 'Service packages', href: '/in-store-services', isRoute: true },
   { label: 'Gift card', href: '/shop', isRoute: true },
   { label: 'Reworn garments', href: '/shop', isRoute: true },
   { label: 'One of a kind', href: '/shop', isRoute: true },
 ]
 
 const MOBILE_SECONDARY_LINKS = [
-  { label: 'A LIL MORE OF US', href: '#about', isRoute: false },
-  { label: 'DAYDREAMING', href: '#daydreaming', isRoute: false },
+  { label: 'A LIL MORE OF US', href: '/about', isRoute: true },
+  { label: 'DAYDREAMING', href: '/daydreaming', isRoute: true },
   { label: 'PEOPLE', href: '/people', isRoute: true },
-  { label: 'IN-STORE SERVICES', href: '#in-store-services', isRoute: false },
-  { label: 'INSTAGRAM', href: '#instagram', isRoute: false },
-  { label: 'CONNECT', href: '#connect', isRoute: false },
+  { label: 'IN-STORE SERVICES', href: '/in-store-services', isRoute: true },
+  {
+    label: 'INSTAGRAM',
+    href: 'https://www.instagram.com/lotusveda/',
+    isRoute: false,
+  },
+  { label: 'CONNECT', href: '/connect', isRoute: true },
 ]
 
 interface HeaderProps {
@@ -377,6 +381,8 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               <a
                 key={item.label}
                 href={item.href}
+                target={item.isRoute ? undefined : '_blank'}
+                rel={item.isRoute ? undefined : 'noopener noreferrer'}
                 className="mobile-secondary-link"
                 onClick={(e) => {
                   if (item.isRoute) {
