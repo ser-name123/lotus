@@ -3,6 +3,9 @@ import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
 import { JaipurStorePage } from './pages/JaipurStorePage'
+import { EventsPage } from './pages/EventsPage'
+import { EventRegisterPage } from './pages/EventRegisterPage'
+import { ShopPage } from './pages/ShopPage'
 
 function normalizePath(pathname: string) {
   const cleaned = pathname.replace(/\/+$/, '') || '/'
@@ -33,16 +36,35 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const isJaipurStore = currentPath === '/jaipur-store'
+  const isEventDetail = currentPath.startsWith('/events/')
+  const isScrollPage =
+    currentPath === '/jaipur-store' ||
+    currentPath === '/events' ||
+    currentPath === '/shop' ||
+    currentPath === '/gift-card' ||
+    isEventDetail
+
+  const renderPage = () => {
+    if (currentPath === '/jaipur-store') return <JaipurStorePage />
+    if (currentPath === '/events') return <EventsPage onNavigate={navigate} />
+    if (currentPath === '/shop' || currentPath === '/gift-card') {
+      return <ShopPage />
+    }
+    if (isEventDetail) {
+      const slug = currentPath.slice('/events/'.length)
+      return <EventRegisterPage slug={slug} onNavigate={navigate} />
+    }
+    return <HomePage />
+  }
 
   return (
     <div
-      className={`page ${isJaipurStore ? 'page--scroll' : 'page--home'}`}
+      className={`page ${isScrollPage ? 'page--scroll' : 'page--home'}`}
       id="home"
     >
       <Header currentPath={currentPath} onNavigate={navigate} />
       <div key={currentPath} className="page-transition">
-        {isJaipurStore ? <JaipurStorePage /> : <HomePage />}
+        {renderPage()}
       </div>
       <Footer />
     </div>

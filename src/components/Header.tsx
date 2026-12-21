@@ -6,11 +6,11 @@ import {
 } from 'react'
 
 const SHOP_SUBMENU = [
-  { label: 'Events', href: '/#shop-events' },
-  { label: 'Service packages', href: '/#service-packages' },
-  { label: 'Gift card', href: '/#gift-card' },
-  { label: 'Reworn garments', href: '/#reworn-garments' },
-  { label: 'One of a kind', href: '/#one-of-a-kind' },
+  { label: 'Events', href: '/events', isRoute: true },
+  { label: 'Service packages', href: '/shop', isRoute: true },
+  { label: 'Gift card', href: '/shop', isRoute: true },
+  { label: 'Reworn garments', href: '/shop', isRoute: true },
+  { label: 'One of a kind', href: '/shop', isRoute: true },
 ]
 
 const MOBILE_SECONDARY_LINKS = [
@@ -120,7 +120,13 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
           </a>
 
           <nav className="header-nav" aria-label="Primary navigation">
-            <a href="/#events" className="nav-link">
+            <a
+              href="/events"
+              className={`nav-link${currentPath === '/events' ? ' is-active' : ''}`}
+              data-text="EVENTS"
+              aria-current={currentPath === '/events' ? 'page' : undefined}
+              onClick={(e) => handleRouteClick(e, '/events')}
+            >
               EVENTS
             </a>
 
@@ -130,12 +136,15 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               onMouseEnter={() => setShopMenuOpen(true)}
               onMouseLeave={() => setShopMenuOpen(false)}
             >
-              <button
-                type="button"
-                className="nav-link nav-dropdown-trigger"
+              <a
+                href="/shop"
+                className={`nav-link nav-dropdown-trigger${
+                  currentPath === '/shop' ? ' is-active' : ''
+                }`}
                 aria-expanded={shopMenuOpen}
                 aria-haspopup="true"
-                onClick={() => setShopMenuOpen((prev) => !prev)}
+                aria-current={currentPath === '/shop' ? 'page' : undefined}
+                onClick={(e) => handleRouteClick(e, '/shop')}
               >
                 <span>SHOP- other than clothes</span>
                 <svg
@@ -154,7 +163,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </button>
+              </a>
 
               <ul className="nav-submenu" role="menu">
                 {SHOP_SUBMENU.map((item) => (
@@ -163,7 +172,13 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                       href={item.href}
                       role="menuitem"
                       className="nav-submenu-link"
-                      onClick={() => setShopMenuOpen(false)}
+                      onClick={(e) => {
+                        if (item.isRoute) {
+                          handleRouteClick(e, item.href)
+                        } else {
+                          setShopMenuOpen(false)
+                        }
+                      }}
                     >
                       <span>{item.label}</span>
                       <span className="nav-submenu-arrow" aria-hidden="true">
@@ -183,6 +198,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
             className={`nav-link nav-link--store${
               currentPath === '/jaipur-store' ? ' is-active' : ''
             }`}
+            data-text={'JAIPUR  STORE'}
             aria-current={currentPath === '/jaipur-store' ? 'page' : undefined}
             onClick={(e) => handleRouteClick(e, '/jaipur-store')}
           >
@@ -282,9 +298,9 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
             </a>
 
             <a
-              href="/#events"
-              className="mobile-nav-link"
-              onClick={() => setMobileMenuOpen(false)}
+              href="/events"
+              className={`mobile-nav-link${currentPath === '/events' ? ' is-active' : ''}`}
+              onClick={(e) => handleRouteClick(e, '/events')}
             >
               EVENTS
             </a>
@@ -326,7 +342,13 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                       <a
                         href={item.href}
                         className="mobile-submenu-link"
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={(e) => {
+                          if (item.isRoute) {
+                            handleRouteClick(e, item.href)
+                          } else {
+                            closeMobileMenu()
+                          }
+                        }}
                       >
                         {item.label}
                       </a>
