@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CurrencyProvider } from './context/CurrencyContext'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
@@ -50,6 +51,7 @@ function App() {
     currentPath === '/people' ||
     currentPath === '/about' ||
     currentPath === '/daydreaming' ||
+    currentPath === '/conversations' ||
     currentPath === '/in-store-services' ||
     currentPath === '/connect' ||
     isEventDetail
@@ -64,7 +66,9 @@ function App() {
     }
     if (currentPath === '/people') return <PeoplePage />
     if (currentPath === '/about') return <AboutPage />
-    if (currentPath === '/daydreaming') return <DaydreamingPage />
+    if (currentPath === '/daydreaming' || currentPath === '/conversations') {
+      return <DaydreamingPage />
+    }
     if (currentPath === '/in-store-services') {
       return <InStoreServicesPage onNavigate={navigate} />
     }
@@ -77,16 +81,18 @@ function App() {
   }
 
   return (
-    <div
-      className={`page ${isScrollPage ? 'page--scroll' : 'page--home'}`}
-      id="home"
-    >
-      <Header currentPath={currentPath} onNavigate={navigate} />
-      <div key={currentPath} className="page-transition">
-        {renderPage()}
+    <CurrencyProvider>
+      <div
+        className={`page ${isScrollPage ? 'page--scroll' : 'page--home'}`}
+        id="home"
+      >
+        <Header currentPath={currentPath} onNavigate={navigate} />
+        <div key={currentPath} className="page-transition">
+          {renderPage()}
+        </div>
+        <Footer onNavigate={navigate} />
       </div>
-      <Footer onNavigate={navigate} />
-    </div>
+    </CurrencyProvider>
   )
 }
 

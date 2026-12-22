@@ -1,16 +1,10 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { useCurrency } from '../context/CurrencyContext'
 
-const MIN_AMOUNT = 1000
-const MAX_AMOUNT = 25000
+const MIN_AMOUNT = 2500
+const MAX_AMOUNT = 100000
 const STEP_AMOUNT = 500
-
-function formatAmount(value: number) {
-  return `₹ ${value.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`
-}
 
 function formatDisplayDate(isoDate: string) {
   if (!isoDate) return 'DD / MM / YYYY'
@@ -29,10 +23,10 @@ function getTodayIso() {
 
 export function ShopPage() {
   const pageRef = useScrollReveal<HTMLElement>()
+  const { formatPrice } = useCurrency()
 
   const [step, setStep] = useState<'value' | 'details' | 'confirmed'>('value')
-  const [cardSide, setCardSide] = useState<'front' | 'back'>('front')
-  const [amount, setAmount] = useState(4500)
+  const [amount, setAmount] = useState(MIN_AMOUNT)
 
   const [fromName, setFromName] = useState('')
   const [toName, setToName] = useState('')
@@ -46,7 +40,6 @@ export function ShopPage() {
 
   const handleProceedToDetails = () => {
     setStep('details')
-    setCardSide('back')
   }
 
   const handleSubmitGiftCard = (e: FormEvent<HTMLFormElement>) => {
@@ -58,8 +51,7 @@ export function ShopPage() {
 
   const handleReset = () => {
     setStep('value')
-    setCardSide('front')
-    setAmount(4500)
+    setAmount(MIN_AMOUNT)
     setFromName('')
     setToName('')
     setRecipientEmail('')
@@ -93,10 +85,10 @@ export function ShopPage() {
 
       {/* Section 2: Interactive 2-Step Gift Card Flow */}
       <section className="giftcard-section" aria-label="Gift Card configurator">
-        {/* Left Column: Live Gift Card Front / Back Preview */}
+        {/* Left Column: BOTH Front and Back Gift Card Previews */}
         <div className="giftcard-preview-col" data-reveal>
-          <div className="giftcard-stage">
-            {cardSide === 'front' ? (
+          <div className="giftcard-dual-stack">
+            <div className="giftcard-stage">
               <div
                 className="giftcard-canvas giftcard-canvas--front"
                 aria-label="Gift Card front preview"
@@ -108,7 +100,10 @@ export function ShopPage() {
                   className="giftcard-front-logo"
                 />
               </div>
-            ) : (
+              <span className="giftcard-face-label">FRONT</span>
+            </div>
+
+            <div className="giftcard-stage">
               <div
                 className="giftcard-canvas giftcard-canvas--back"
                 aria-label="Gift Card back live preview"
@@ -129,7 +124,7 @@ export function ShopPage() {
                 </svg>
 
                 <div className="giftcard-back-top">
-                  <p>Value : INR {amount.toLocaleString('en-IN')}</p>
+                  <p>Value : {formatPrice(amount)}</p>
                   <p>Issue date : {formatDisplayDate(deliveryDate)}</p>
                 </div>
 
@@ -156,35 +151,8 @@ export function ShopPage() {
                   </p>
                 </div>
               </div>
-            )}
-          </div>
-
-          <div className="giftcard-side-toggle" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={cardSide === 'front'}
-              className={`giftcard-side-btn${
-                cardSide === 'front' ? ' is-active' : ''
-              }`}
-              onClick={() => setCardSide('front')}
-            >
-              FRONT
-            </button>
-            <span className="giftcard-side-sep" aria-hidden="true">
-              /
-            </span>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={cardSide === 'back'}
-              className={`giftcard-side-btn${
-                cardSide === 'back' ? ' is-active' : ''
-              }`}
-              onClick={() => setCardSide('back')}
-            >
-              BACK
-            </button>
+              <span className="giftcard-face-label">BACK</span>
+            </div>
           </div>
         </div>
 
@@ -196,7 +164,7 @@ export function ShopPage() {
 
               <div className="giftcard-slider-box">
                 <p className="giftcard-amount-display">
-                  AMOUNT: {formatAmount(amount)}
+                  AMOUNT: {formatPrice(amount, true)}
                 </p>
 
                 <div className="giftcard-slider-row">
@@ -244,6 +212,11 @@ export function ShopPage() {
                     +
                   </button>
                 </div>
+
+                <div className="giftcard-range-bounds">
+                  <span>{formatPrice(MIN_AMOUNT)}</span>
+                  <span>{formatPrice(MAX_AMOUNT)}</span>
+                </div>
               </div>
 
               <button
@@ -284,12 +257,9 @@ export function ShopPage() {
                 <button
                   type="button"
                   className="giftcard-back-step-btn"
-                  onClick={() => {
-                    setStep('value')
-                    setCardSide('front')
-                  }}
+                  onClick={() => setStep('value')}
                 >
-                  ← CHANGE VALUE ({formatAmount(amount)})
+                  CHANGE VALUE ({formatPrice(amount, true)})
                 </button>
               </div>
 
@@ -377,7 +347,7 @@ export function ShopPage() {
               </p>
               <p className="giftcard-confirmation-text">
                 A Lotus Veda Gift Card of{' '}
-                <strong>{formatAmount(amount)}</strong> from{' '}
+                <strong>{formatPrice(amount, true)}</strong> from{' '}
                 <strong>{fromName}</strong> to <strong>{toName}</strong> is
                 scheduled for email delivery to {recipientEmail} on{' '}
                 {formatDisplayDate(deliveryDate)}.

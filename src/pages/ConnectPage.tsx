@@ -114,12 +114,10 @@ export function ConnectPage() {
                   href="https://maps.app.goo.gl/M14gaZujfKJy4mev7?g_st=ic"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="store-underlined-link"
+                  className="click-here-link"
+                  data-text="CLICK HERE FOR DIRECTIONS"
                 >
-                  <span>CLICK HERE FOR DIRECTIONS</span>
-                  <span className="store-link-arrow" aria-hidden="true">
-                    ↗
-                  </span>
+                  CLICK HERE FOR DIRECTIONS
                 </a>
               </div>
             </div>

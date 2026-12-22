@@ -252,7 +252,7 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
               <div className="services-card-footer">
                 <button
                   type="button"
-                  className="services-more-btn"
+                  className="click-here-link"
                   data-text="CLICK HERE FOR MORE INFORMATION"
                   onClick={() => handleServiceAction(service)}
                 >

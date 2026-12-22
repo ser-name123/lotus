@@ -93,17 +93,11 @@ export function DaydreamingPage() {
 
   return (
     <main className="daydreaming-page" ref={pageRef}>
-      {/* Section 1: DAYDREAMING EVERYDAY Title Banner */}
-      <section className="store-banner" aria-label="Daydreaming header">
+      {/* Section 1: CONVERSATIONS Title Banner */}
+      <section className="store-banner" aria-label="Conversations header">
         <div className="store-title-group" data-reveal>
-          <h1 className="daydreaming-title">
-            <span className="daydreaming-title-line">
-              <span className="store-title-thin">DAY</span>
-              <span className="store-title-light">DREAMING</span>
-            </span>
-            <span className="daydreaming-title-line store-title-thin">
-              EVERYDAY
-            </span>
+          <h1 className="store-title">
+            <span className="store-title-light">CONVERSATIONS</span>
           </h1>
         </div>
 
@@ -114,7 +108,9 @@ export function DaydreamingPage() {
           style={{ '--reveal-delay': '90ms' } as CSSProperties}
         >
           <span className="store-meta-light">LOTUS VEDA</span>
-          <span className="store-meta-regular">journal | conversations</span>
+          <span className="store-meta-regular">
+            journal | Blog | Documentation
+          </span>
         </div>
       </section>
 
@@ -159,12 +155,13 @@ export function DaydreamingPage() {
               <div className="daydreaming-card-footer">
                 <button
                   type="button"
-                  className="daydreaming-read-btn"
-                  data-text="click here to read"
+                  className="click-here-link"
+                  data-text="CLICK HERE TO READ"
                   onClick={() => setActiveEntry(entry)}
                 >
-                  click here to read
+                  CLICK HERE TO READ
                 </button>
+                <span className="daydreaming-card-date">{entry.date}</span>
               </div>
             </article>
           ))}

@@ -1,21 +1,43 @@
-import { useState, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react'
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
 import { getUpcomingEventBySlug } from '../data/events'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { useCurrency } from '../context/CurrencyContext'
+
+const TOTAL_SEATS_PER_SESSION = 10
+const INITIAL_BOOKED: Record<string, number> = {
+  'Wednesday · 3:00 PM – 6:00 PM': 3,
+  'Saturday · 3:00 PM – 6:00 PM': 5,
+}
+
+function loadBookedCounts(slug: string): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(`lv_seats_${slug}`)
+    if (raw) return JSON.parse(raw) as Record<string, number>
+  } catch {
+    // fallback to defaults
+  }
+  return { ...INITIAL_BOOKED }
+}
 
 interface EventRegisterPageProps {
   slug: string
   onNavigate: (path: string) => void
 }
 
-function formatInr(amount: number) {
-  return `₹ ${amount.toLocaleString('en-IN')} INR`
-}
-
 export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) {
   const event = getUpcomingEventBySlug(slug)
   const pageRef = useScrollReveal<HTMLElement>()
+  const { formatPrice } = useCurrency()
 
   const [selectedSession, setSelectedSession] = useState(event.sessions[0])
+  const [bookedBySession, setBookedBySession] = useState<Record<string, number>>(
+    () => loadBookedCounts(slug),
+  )
   const [seats, setSeats] = useState(1)
   const [showForm, setShowForm] = useState(false)
   const [attendeeName, setAttendeeName] = useState('')
@@ -23,8 +45,19 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
   const [attendeePhone, setAttendeePhone] = useState('')
   const [garmentNote, setGarmentNote] = useState('')
   const [submittedRef, setSubmittedRef] = useState<string | null>(null)
+  const [lastBookedSeats, setLastBookedSeats] = useState(1)
 
+  const bookedCount = bookedBySession[selectedSession] ?? 0
+  const availableSeats = Math.max(0, TOTAL_SEATS_PER_SESSION - bookedCount)
+  const maxSelectable = Math.min(6, availableSeats)
+  const isSoldOut = availableSeats === 0
   const totalAmount = event.priceInr * seats
+
+  useEffect(() => {
+    if (availableSeats > 0 && seats > maxSelectable) {
+      setSeats(maxSelectable)
+    }
+  }, [availableSeats, maxSelectable, seats])
 
   const handleBackClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
@@ -33,8 +66,21 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
 
   const handleConfirm = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSoldOut || seats > availableSeats) return
+    const nextBooked = {
+      ...bookedBySession,
+      [selectedSession]: bookedCount + seats,
+    }
+    setBookedBySession(nextBooked)
+    try {
+      window.localStorage.setItem(`lv_seats_${slug}`, JSON.stringify(nextBooked))
+    } catch {
+      // ignore storage errors
+    }
+    setLastBookedSeats(seats)
     const code = `LV-${Math.floor(100000 + Math.random() * 900000)}`
     setSubmittedRef(code)
+    setSeats(1)
   }
 
   return (
@@ -43,9 +89,10 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
         <a
           href="/events"
           className="register-back-link"
+          data-text="BACK TO EVENT CALENDAR"
           onClick={handleBackClick}
         >
-          ← BACK TO EVENT CALENDAR
+          BACK TO EVENT CALENDAR
         </a>
       </div>
 
@@ -67,12 +114,29 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             <h1 className="register-title">{event.title}</h1>
 
             <div className="register-price-block">
-              <p className="register-price">{formatInr(totalAmount)}</p>
+              <p className="register-price">{formatPrice(totalAmount)}</p>
               <p className="register-tax-note">{event.taxNote}</p>
             </div>
           </header>
 
-          {/* 3 Stacked Full-Width Sharp Controls (Nila Jaipur Inspired) */}
+          {/* Live Seat Availability Indicator */}
+          <div className="register-availability" aria-live="polite">
+            <p className="register-availability-text">
+              {isSoldOut
+                ? 'SOLD OUT FOR THIS SESSION'
+                : `${availableSeats} OF ${TOTAL_SEATS_PER_SESSION} SEATS AVAILABLE`}
+            </p>
+            <div className="register-availability-bar" aria-hidden="true">
+              <div
+                className="register-availability-fill"
+                style={{
+                  width: `${(bookedCount / TOTAL_SEATS_PER_SESSION) * 100}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          {/* 3 Stacked Full-Width Sharp Controls (Matching Gift Card Button Style) */}
           <div className="register-controls">
             <div className="register-select-wrap">
               <label htmlFor="session-select" className="sr-only">
@@ -82,31 +146,24 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                 id="session-select"
                 className="register-select"
                 value={selectedSession}
-                onChange={(e) => setSelectedSession(e.target.value)}
+                onChange={(e) => {
+                  setSelectedSession(e.target.value)
+                  setSubmittedRef(null)
+                }}
                 disabled={Boolean(submittedRef)}
               >
-                {event.sessions.map((session) => (
-                  <option key={session} value={session}>
-                    {session}
-                  </option>
-                ))}
+                {event.sessions.map((session) => {
+                  const left = Math.max(
+                    0,
+                    TOTAL_SEATS_PER_SESSION - (bookedBySession[session] ?? 0),
+                  )
+                  return (
+                    <option key={session} value={session}>
+                      {session} ({left} left)
+                    </option>
+                  )
+                })}
               </select>
-              <svg
-                className="register-select-chevron"
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2.5 4.5L6 8L9.5 4.5"
-                  stroke="currentColor"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </div>
 
             <div
@@ -118,20 +175,26 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                 type="button"
                 className="register-stepper-btn"
                 aria-label="Decrease seats"
-                disabled={seats <= 1 || Boolean(submittedRef)}
+                disabled={seats <= 1 || isSoldOut || Boolean(submittedRef)}
                 onClick={() => setSeats((prev) => Math.max(1, prev - 1))}
               >
                 −
               </button>
               <span className="register-stepper-value">
-                {seats} {seats === 1 ? 'SEAT' : 'SEATS'}
+                {isSoldOut
+                  ? '0 SEATS'
+                  : `${seats} ${seats === 1 ? 'SEAT' : 'SEATS'}`}
               </span>
               <button
                 type="button"
                 className="register-stepper-btn"
                 aria-label="Increase seats"
-                disabled={seats >= 6 || Boolean(submittedRef)}
-                onClick={() => setSeats((prev) => Math.min(6, prev + 1))}
+                disabled={
+                  seats >= maxSelectable || isSoldOut || Boolean(submittedRef)
+                }
+                onClick={() =>
+                  setSeats((prev) => Math.min(maxSelectable, prev + 1))
+                }
               >
                 +
               </button>
@@ -140,10 +203,11 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             {!showForm && !submittedRef && (
               <button
                 type="button"
-                className="register-primary-btn"
+                className="giftcard-add-btn"
+                disabled={isSoldOut}
                 onClick={() => setShowForm(true)}
               >
-                REGISTER NOW
+                {isSoldOut ? 'SOLD OUT' : 'REGISTER NOW'}
               </button>
             )}
           </div>
@@ -211,8 +275,8 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
               </div>
 
               <div className="register-form-actions">
-                <button type="submit" className="register-primary-btn">
-                  CONFIRM REGISTRATION · {formatInr(totalAmount)}
+                <button type="submit" className="giftcard-add-btn">
+                  ADD · {formatPrice(totalAmount)}
                 </button>
                 <button
                   type="button"
@@ -232,25 +296,27 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                 SEAT RESERVED · {submittedRef}
               </p>
               <p className="register-confirmation-text">
-                Thank you, {attendeeName}. We have reserved {seats}{' '}
-                {seats === 1 ? 'seat' : 'seats'} for{' '}
+                Thank you, {attendeeName}. We have reserved {lastBookedSeats}{' '}
+                {lastBookedSeats === 1 ? 'seat' : 'seats'} for{' '}
                 <strong>{selectedSession}</strong>. Confirmation details will be
                 sent to {attendeeEmail}.
               </p>
-              <button
-                type="button"
-                className="register-cancel-btn"
-                onClick={() => {
-                  setSubmittedRef(null)
-                  setShowForm(false)
-                  setAttendeeName('')
-                  setAttendeeEmail('')
-                  setAttendeePhone('')
-                  setGarmentNote('')
-                }}
-              >
-                REGISTER ANOTHER SEAT
-              </button>
+              {availableSeats > 0 && (
+                <button
+                  type="button"
+                  className="register-cancel-btn"
+                  onClick={() => {
+                    setSubmittedRef(null)
+                    setShowForm(false)
+                    setAttendeeName('')
+                    setAttendeeEmail('')
+                    setAttendeePhone('')
+                    setGarmentNote('')
+                  }}
+                >
+                  REGISTER ANOTHER SEAT
+                </button>
+              )}
             </div>
           )}
 

@@ -1,8 +1,8 @@
 import type { MouseEvent as ReactMouseEvent } from 'react'
 
 const FOOTER_PRIMARY_LINKS = [
-  { label: 'A LIL MORE OF US', href: '/about', isRoute: true },
-  { label: 'DAYDREAMING', href: '/daydreaming', isRoute: true },
+  { label: 'A LIL BIT OF US', href: '/about', isRoute: true },
+  { label: 'CONVERSATIONS', href: '/conversations', isRoute: true },
   { label: 'PEOPLE', href: '/people', isRoute: true },
   { label: 'IN-STORE SERVICES', href: '/in-store-services', isRoute: true },
 ]

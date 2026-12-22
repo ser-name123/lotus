@@ -4,6 +4,11 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from 'react'
+import {
+  CURRENCY_LIST,
+  useCurrency,
+  type CurrencyCode,
+} from '../context/CurrencyContext'
 
 const SHOP_SUBMENU = [
   { label: 'Events', href: '/events', isRoute: true },
@@ -14,8 +19,8 @@ const SHOP_SUBMENU = [
 ]
 
 const MOBILE_SECONDARY_LINKS = [
-  { label: 'A LIL MORE OF US', href: '/about', isRoute: true },
-  { label: 'DAYDREAMING', href: '/daydreaming', isRoute: true },
+  { label: 'A LIL BIT OF US', href: '/about', isRoute: true },
+  { label: 'CONVERSATIONS', href: '/conversations', isRoute: true },
   { label: 'PEOPLE', href: '/people', isRoute: true },
   { label: 'IN-STORE SERVICES', href: '/in-store-services', isRoute: true },
   {
@@ -32,12 +37,15 @@ interface HeaderProps {
 }
 
 export function Header({ currentPath, onNavigate }: HeaderProps) {
+  const { currency, setCurrency } = useCurrency()
   const [shopMenuOpen, setShopMenuOpen] = useState(false)
+  const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileShopOpen, setMobileShopOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const currencyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -61,11 +69,18 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
       ) {
         setShopMenuOpen(false)
       }
+      if (
+        currencyRef.current &&
+        !currencyRef.current.contains(event.target as Node)
+      ) {
+        setCurrencyMenuOpen(false)
+      }
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setShopMenuOpen(false)
+        setCurrencyMenuOpen(false)
         setMobileMenuOpen(false)
       }
     }
@@ -145,28 +160,13 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                 className={`nav-link nav-dropdown-trigger${
                   currentPath === '/shop' ? ' is-active' : ''
                 }`}
+                data-text="SHOP- other than clothes"
                 aria-expanded={shopMenuOpen}
                 aria-haspopup="true"
                 aria-current={currentPath === '/shop' ? 'page' : undefined}
                 onClick={(e) => handleRouteClick(e, '/shop')}
               >
-                <span>SHOP- other than clothes</span>
-                <svg
-                  className="nav-chevron"
-                  width="11"
-                  height="11"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 4.5L6 8L9.5 4.5"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                SHOP- other than clothes
               </a>
 
               <ul className="nav-submenu" role="menu">
@@ -184,10 +184,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                         }
                       }}
                     >
-                      <span>{item.label}</span>
-                      <span className="nav-submenu-arrow" aria-hidden="true">
-                        →
-                      </span>
+                      {item.label}
                     </a>
                   </li>
                 ))}
@@ -197,6 +194,45 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
         </div>
 
         <div className="header-right">
+          <div
+            ref={currencyRef}
+            className={`header-currency-dropdown${
+              currencyMenuOpen ? ' is-open' : ''
+            }`}
+            onMouseEnter={() => setCurrencyMenuOpen(true)}
+            onMouseLeave={() => setCurrencyMenuOpen(false)}
+          >
+            <button
+              type="button"
+              className="header-currency-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={currencyMenuOpen}
+              aria-label={`Currency: ${currency}`}
+              onClick={() => setCurrencyMenuOpen((prev) => !prev)}
+            >
+              {currency}
+            </button>
+
+            <ul className="header-currency-menu" role="listbox">
+              {CURRENCY_LIST.map((code) => (
+                <li key={code} role="option" aria-selected={currency === code}>
+                  <button
+                    type="button"
+                    className={`header-currency-option${
+                      currency === code ? ' is-active' : ''
+                    }`}
+                    onClick={() => {
+                      setCurrency(code as CurrencyCode)
+                      setCurrencyMenuOpen(false)
+                    }}
+                  >
+                    {code}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <a
             href="/jaipur-store"
             className={`nav-link nav-link--store${
@@ -220,52 +256,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
             <span className="mobile-menu-label">
               {mobileMenuOpen ? 'CLOSE' : 'MENU'}
             </span>
-            <svg
-              className="mobile-menu-svg"
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              {mobileMenuOpen ? (
-                <>
-                  <path
-                    d="M3.5 3.5L12.5 12.5"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M12.5 3.5L3.5 12.5"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
-                  />
-                </>
-              ) : (
-                <>
-                  <path
-                    d="M2.5 4.5H13.5"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M5 8H13.5"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M2.5 11.5H13.5"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
-                  />
-                </>
-              )}
-            </svg>
           </button>
         </div>
 
@@ -281,7 +271,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
       {/* Mobile Navigation Drawer */}
       <div
         className={`mobile-drawer-backdrop${mobileMenuOpen ? ' is-open' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
+        onClick={closeMobileMenu}
         aria-hidden="true"
       />
 
@@ -317,22 +307,9 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                 onClick={() => setMobileShopOpen((prev) => !prev)}
               >
                 <span>SHOP- other than clothes</span>
-                <svg
-                  className={`nav-chevron${mobileShopOpen ? ' is-rotated' : ''}`}
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 4.5L6 8L9.5 4.5"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span className="mobile-accordion-sign" aria-hidden="true">
+                  {mobileShopOpen ? '−' : '+'}
+                </span>
               </button>
 
               <div
@@ -373,6 +350,24 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               <span className="mobile-store-tag">Flagship</span>
             </a>
           </nav>
+
+          <div className="mobile-currency-row">
+            <span className="mobile-currency-label">CURRENCY</span>
+            <div className="mobile-currency-pills">
+              {CURRENCY_LIST.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  className={`mobile-currency-pill${
+                    currency === code ? ' is-active' : ''
+                  }`}
+                  onClick={() => setCurrency(code)}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="mobile-drawer-divider" />
 

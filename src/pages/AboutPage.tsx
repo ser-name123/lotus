@@ -17,12 +17,12 @@ export function AboutPage() {
       {/* Section 1: Minimalist Editorial Opening Canvas */}
       <section
         className="about-opening-canvas"
-        aria-label="A Lil More Of Us introduction"
+        aria-label="A Lil Bit Of Us introduction"
       >
         <div className="about-opening-top">
           <h1 className="about-title" data-reveal>
             <span className="about-title-thin">A LIL</span>
-            <span className="about-title-light">MORE OF US!</span>
+            <span className="about-title-light">BIT OF US!</span>
           </h1>
 
           <div

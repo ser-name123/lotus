@@ -178,7 +178,8 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
               <div className="event-upcoming-cta-wrap">
                 <a
                   href={`/events/${event.slug}`}
-                  className="event-register-link"
+                  className="click-here-link"
+                  data-text={event.cta}
                   onClick={(e) => handleRegisterClick(e, event.slug)}
                 >
                   {event.cta}
@@ -220,10 +221,13 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
                 <span className="event-past-date">{event.date}</span>
               </div>
 
+              <p className="event-past-excerpt">{event.story}</p>
+
               <div className="event-past-cta-wrap">
                 <button
                   type="button"
-                  className="event-experience-link"
+                  className="click-here-link"
+                  data-text={event.cta}
                   onClick={() => setSelectedPast(event)}
                 >
                   {event.cta}

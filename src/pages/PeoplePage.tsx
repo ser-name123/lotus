@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import {
   CRAFT_ESSAY_CLOSING,
@@ -22,37 +14,19 @@ import {
   type TeamMember,
 } from '../data/people'
 
-interface GalleryImage {
-  id: string
-  src: string
-  alt: string
-  title?: string
-  subtitle?: string
-}
-
 function PersonCard({
   member,
   delayMs,
-  onOpen,
 }: {
   member: TeamMember
   delayMs: number
-  onOpen: (id: string) => void
 }) {
   return (
     <article
       className="people-card norlha-hover-card"
       tabIndex={0}
-      role="button"
       data-reveal
       style={{ '--reveal-delay': `${delayMs}ms` } as CSSProperties}
-      onClick={() => onOpen(member.id)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpen(member.id)
-        }
-      }}
       aria-label={`${member.name} — ${member.occupation}`}
     >
       <img
@@ -75,64 +49,7 @@ function PersonCard({
 
 export function PeoplePage() {
   const pageRef = useScrollReveal<HTMLElement>()
-  const activeThumbRef = useRef<HTMLButtonElement>(null)
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [showTopBtn, setShowTopBtn] = useState(false)
-
-  const galleryItems = useMemo<GalleryImage[]>(() => {
-    const teamPhotos: GalleryImage[] = [
-      ...TEAM_LEADERSHIP,
-      ...TEAM_ROW_TWO,
-      ...TEAM_MEMBERS,
-    ].map((m) => ({
-      id: m.id,
-      src: m.image,
-      alt: `${m.name} — ${m.occupation}`,
-      title: m.name,
-      subtitle: m.tenure ? `${m.occupation} · ${m.tenure}` : m.occupation,
-    }))
-
-    const craftPhotos: GalleryImage[] = [
-      ...CRAFT_ESSAY_TOP,
-      ...CRAFT_ESSAY_PAIR_ONE,
-      CRAFT_ESSAY_FEATURE,
-      ...CRAFT_ESSAY_MOSAIC,
-      ...CRAFT_ESSAY_MID,
-      ...CRAFT_ESSAY_PAIR_TWO,
-      CRAFT_ESSAY_CLOSING,
-    ].map((p) => ({
-      id: p.id,
-      src: p.src,
-      alt: p.alt,
-      subtitle: p.alt,
-    }))
-
-    return [...teamPhotos, ...craftPhotos]
-  }, [])
-
-  const openById = useCallback(
-    (id: string) => {
-      const idx = galleryItems.findIndex((item) => item.id === id)
-      if (idx !== -1) setLightboxIndex(idx)
-    },
-    [galleryItems],
-  )
-
-  const closeLightbox = useCallback(() => setLightboxIndex(null), [])
-
-  const showPrev = useCallback(() => {
-    setLightboxIndex((prev) =>
-      prev === null
-        ? null
-        : (prev - 1 + galleryItems.length) % galleryItems.length,
-    )
-  }, [galleryItems.length])
-
-  const showNext = useCallback(() => {
-    setLightboxIndex((prev) =>
-      prev === null ? null : (prev + 1) % galleryItems.length,
-    )
-  }, [galleryItems.length])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 400)
@@ -140,40 +57,6 @@ export function PeoplePage() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => {
-    if (lightboxIndex === null) {
-      document.body.style.overflow = ''
-      return
-    }
-
-    document.body.style.overflow = 'hidden'
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox()
-      else if (e.key === 'ArrowLeft') showPrev()
-      else if (e.key === 'ArrowRight') showNext()
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [lightboxIndex, closeLightbox, showPrev, showNext])
-
-  useEffect(() => {
-    if (lightboxIndex !== null && activeThumbRef.current) {
-      activeThumbRef.current.scrollIntoView({
-        behavior: 'smooth',
-        inline: 'center',
-        block: 'nearest',
-      })
-    }
-  }, [lightboxIndex])
-
-  const activePhoto =
-    lightboxIndex !== null ? galleryItems[lightboxIndex] : null
 
   return (
     <main className="people-page" ref={pageRef}>
@@ -221,7 +104,6 @@ export function PeoplePage() {
               key={member.id}
               member={member}
               delayMs={index * 60}
-              onOpen={openById}
             />
           ))}
           <div className="people-grid-spacer" aria-hidden="true" />
@@ -234,7 +116,6 @@ export function PeoplePage() {
               key={member.id}
               member={member}
               delayMs={index * 60}
-              onOpen={openById}
             />
           ))}
           <div className="people-craft-note" data-reveal>
@@ -253,7 +134,6 @@ export function PeoplePage() {
               key={member.id}
               member={member}
               delayMs={(index % 4) * 55}
-              onOpen={openById}
             />
           ))}
         </div>
@@ -267,17 +147,9 @@ export function PeoplePage() {
         {CRAFT_ESSAY_TOP.map((photo) => (
           <figure
             key={photo.id}
-            className="essay-frame essay-frame--wide essay-frame--clickable norlha-hover-card"
+            className="essay-frame essay-frame--wide norlha-hover-card"
             tabIndex={0}
-            role="button"
             data-reveal="curtain"
-            onClick={() => openById(photo.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                openById(photo.id)
-              }
-            }}
           >
             <img
               src={photo.src}
@@ -296,18 +168,10 @@ export function PeoplePage() {
           {CRAFT_ESSAY_PAIR_ONE.map((photo, index) => (
             <figure
               key={photo.id}
-              className="essay-frame essay-frame--clickable norlha-hover-card"
+              className="essay-frame norlha-hover-card"
               tabIndex={0}
-              role="button"
               data-reveal
               style={{ '--reveal-delay': `${index * 80}ms` } as CSSProperties}
-              onClick={() => openById(photo.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  openById(photo.id)
-                }
-              }}
             >
               <img
                 src={photo.src}
@@ -325,17 +189,9 @@ export function PeoplePage() {
 
         <div className="essay-mosaic-split">
           <figure
-            className="essay-frame essay-mosaic-feature essay-frame--clickable norlha-hover-card"
+            className="essay-frame essay-mosaic-feature norlha-hover-card"
             tabIndex={0}
-            role="button"
             data-reveal="curtain"
-            onClick={() => openById(CRAFT_ESSAY_FEATURE.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                openById(CRAFT_ESSAY_FEATURE.id)
-              }
-            }}
           >
             <img
               src={CRAFT_ESSAY_FEATURE.src}
@@ -353,20 +209,12 @@ export function PeoplePage() {
             {CRAFT_ESSAY_MOSAIC.map((photo, index) => (
               <figure
                 key={photo.id}
-                className="essay-frame essay-mosaic-tile essay-frame--clickable norlha-hover-card"
+                className="essay-frame essay-mosaic-tile norlha-hover-card"
                 tabIndex={0}
-                role="button"
                 data-reveal
                 style={
                   { '--reveal-delay': `${(index % 4) * 50}ms` } as CSSProperties
                 }
-                onClick={() => openById(photo.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    openById(photo.id)
-                  }
-                }}
               >
                 <img
                   src={photo.src}
@@ -386,17 +234,9 @@ export function PeoplePage() {
         {CRAFT_ESSAY_MID.map((photo) => (
           <figure
             key={photo.id}
-            className="essay-frame essay-frame--wide essay-frame--clickable norlha-hover-card"
+            className="essay-frame essay-frame--wide norlha-hover-card"
             tabIndex={0}
-            role="button"
             data-reveal="curtain"
-            onClick={() => openById(photo.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                openById(photo.id)
-              }
-            }}
           >
             <img
               src={photo.src}
@@ -415,18 +255,10 @@ export function PeoplePage() {
           {CRAFT_ESSAY_PAIR_TWO.map((photo, index) => (
             <figure
               key={photo.id}
-              className="essay-frame essay-frame--clickable norlha-hover-card"
+              className="essay-frame norlha-hover-card"
               tabIndex={0}
-              role="button"
               data-reveal
               style={{ '--reveal-delay': `${index * 80}ms` } as CSSProperties}
-              onClick={() => openById(photo.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  openById(photo.id)
-                }
-              }}
             >
               <img
                 src={photo.src}
@@ -443,17 +275,9 @@ export function PeoplePage() {
         </div>
 
         <figure
-          className="essay-frame essay-frame--wide essay-frame--clickable norlha-hover-card"
+          className="essay-frame essay-frame--wide norlha-hover-card"
           tabIndex={0}
-          role="button"
           data-reveal="curtain"
-          onClick={() => openById(CRAFT_ESSAY_CLOSING.id)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              openById(CRAFT_ESSAY_CLOSING.id)
-            }
-          }}
         >
           <img
             src={CRAFT_ESSAY_CLOSING.src}
@@ -467,151 +291,6 @@ export function PeoplePage() {
           </figcaption>
         </figure>
       </section>
-
-      {/* Gallery Lightbox Modal (portaled to body above header & footer) */}
-      {activePhoto &&
-        lightboxIndex !== null &&
-        createPortal(
-          <div
-            className="gallery-lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Image gallery viewer"
-            onClick={closeLightbox}
-          >
-            <div
-              className="gallery-lightbox-topbar"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <span className="gallery-lightbox-counter">
-                {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
-                {String(galleryItems.length).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                className="gallery-lightbox-close"
-                aria-label="Close gallery"
-                onClick={closeLightbox}
-              >
-                CLOSE ×
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="gallery-lightbox-nav gallery-lightbox-nav--prev"
-              aria-label="Previous image"
-              onClick={(e) => {
-                e.stopPropagation()
-                showPrev()
-              }}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M15 18L9 12L15 6"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            <div
-              className="gallery-lightbox-stage"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                key={activePhoto.id}
-                src={activePhoto.src}
-                alt={activePhoto.alt}
-                className="gallery-lightbox-img"
-              />
-              {(activePhoto.title || activePhoto.subtitle) && (
-                <div className="gallery-lightbox-caption">
-                  {activePhoto.title && (
-                    <span className="gallery-lightbox-title">
-                      {activePhoto.title}
-                    </span>
-                  )}
-                  {activePhoto.title && activePhoto.subtitle && (
-                    <span aria-hidden="true"> — </span>
-                  )}
-                  {activePhoto.subtitle && (
-                    <span className="gallery-lightbox-sub">
-                      {activePhoto.subtitle}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="gallery-lightbox-nav gallery-lightbox-nav--next"
-              aria-label="Next image"
-              onClick={(e) => {
-                e.stopPropagation()
-                showNext()
-              }}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M9 18L15 12L9 6"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            <div
-              className="gallery-lightbox-thumbs"
-              onClick={(e) => e.stopPropagation()}
-              role="tablist"
-              aria-label="Gallery thumbnails"
-            >
-              {galleryItems.map((item, idx) => {
-                const isSelected = idx === lightboxIndex
-                return (
-                  <button
-                    key={item.id}
-                    ref={isSelected ? activeThumbRef : null}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    aria-label={`View image ${idx + 1}`}
-                    className={`gallery-thumb-btn${
-                      isSelected ? ' is-active' : ''
-                    }`}
-                    onClick={() => setLightboxIndex(idx)}
-                  >
-                    <img
-                      src={item.src}
-                      alt=""
-                      className="gallery-thumb-img"
-                      loading="lazy"
-                    />
-                  </button>
-                )
-              })}
-            </div>
-          </div>,
-          document.body,
-        )}
 
       <button
         type="button"

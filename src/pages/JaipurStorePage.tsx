@@ -1,4 +1,9 @@
-import { useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
 const IN_STORE_SERVICES = [
@@ -15,6 +20,16 @@ const IN_STORE_SERVICES = [
   'Concierge for Local Deliveries',
   'Host Your Event With Us',
   'Chai espresso and books',
+]
+
+const WHAT_TO_BUY = [
+  'Womens wear',
+  'mens wear',
+  'textiles',
+  'home',
+  'ceramics',
+  'jewellery',
+  'furniture on order',
 ]
 
 interface JaipurStorePageProps {
@@ -142,9 +157,9 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
         </div>
       </section>
 
-      {/* Section 3: Store Info & In-Store Services */}
-      <section className="store-info-section">
-        <div className="store-info-col store-info-col--left" data-reveal>
+      {/* Section 3: 3-Column Store Info, In-Store Services & What To Buy */}
+      <section className="store-info-section store-info-section--three">
+        <div className="store-info-col" data-reveal>
           <h2 className="store-info-heading">LOTUS VEDA JAIPUR</h2>
 
           <address className="store-address">
@@ -160,12 +175,10 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
               href="https://maps.app.goo.gl/M14gaZujfKJy4mev7?g_st=ic"
               target="_blank"
               rel="noopener noreferrer"
-              className="store-underlined-link"
+              className="click-here-link"
+              data-text="CLICK HERE FOR DIRECTIONS"
             >
-              <span>CLICK HERE FOR DIRECTIONS</span>
-              <span className="store-link-arrow" aria-hidden="true">
-                ↗
-              </span>
+              CLICK HERE FOR DIRECTIONS
             </a>
           </div>
 
@@ -191,7 +204,7 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
           </div>
         </div>
 
-        <div className="store-info-col store-info-col--right">
+        <div className="store-info-col">
           <h2 className="store-info-heading" data-reveal>
             IN STORE : EXPERIENCE/ SERVICES
           </h2>
@@ -213,22 +226,37 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
             aria-label="Accessibility"
             data-reveal
           >
-            <p>Pet friendly</p>
             <p>Wheelchair friendly</p>
           </div>
 
           <div className="store-more-wrap" data-reveal>
             <a
               href="/in-store-services"
-              className="store-underlined-link"
+              className="click-here-link"
+              data-text="FOR MORE INFORMATION CLICK HERE"
               onClick={handleMoreInfoClick}
             >
-              <span>FOR MORE INFORMATION CLICK HERE</span>
-              <span className="store-link-arrow" aria-hidden="true">
-                →
-              </span>
+              FOR MORE INFORMATION CLICK HERE
             </a>
           </div>
+        </div>
+
+        <div className="store-info-col">
+          <h2 className="store-info-heading" data-reveal>
+            WHAT YOU CAN FIND IN THE STORE TO BUY
+          </h2>
+
+          <ul className="store-services-list" data-reveal="cascade">
+            {WHAT_TO_BUY.map((item, index) => (
+              <li
+                key={item}
+                className="store-service-item"
+                style={{ '--item-index': index } as CSSProperties}
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
