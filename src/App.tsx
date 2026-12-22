@@ -29,8 +29,33 @@ function App() {
       window.scrollTo({ top: 0 })
     }
 
+    const isProtectedImageTarget = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false
+      return Boolean(
+        target.closest(
+          'img, .hero-frame, .store-photo-col, .event-upcoming-photo, .event-past-photo, .register-photo-frame, .people-card, .essay-frame, .journal-tile, .services-hero-frame, .giftcard-canvas, .norlha-hover-card',
+        ),
+      )
+    }
+
+    const handleContextMenu = (event: MouseEvent) => {
+      event.preventDefault()
+    }
+
+    const handleDragStart = (event: DragEvent) => {
+      if (isProtectedImageTarget(event.target)) {
+        event.preventDefault()
+      }
+    }
+
     window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
+    document.addEventListener('contextmenu', handleContextMenu)
+    document.addEventListener('dragstart', handleDragStart)
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+      document.removeEventListener('contextmenu', handleContextMenu)
+      document.removeEventListener('dragstart', handleDragStart)
+    }
   }, [])
 
   const navigate = (path: string) => {

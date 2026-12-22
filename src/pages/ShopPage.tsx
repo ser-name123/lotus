@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCurrency } from '../context/CurrencyContext'
+import { CurrencySwitcher } from '../components/CurrencySwitcher'
 
 const MIN_AMOUNT = 2500
 const MAX_AMOUNT = 100000
@@ -163,9 +164,12 @@ export function ShopPage() {
               <p className="giftcard-label">SELECT A VALUE:</p>
 
               <div className="giftcard-slider-box">
-                <p className="giftcard-amount-display">
-                  AMOUNT: {formatPrice(amount, true)}
-                </p>
+                <div className="amount-currency-row">
+                  <p className="giftcard-amount-display">
+                    AMOUNT: {formatPrice(amount, true)}
+                  </p>
+                  <CurrencySwitcher />
+                </div>
 
                 <div className="giftcard-slider-row">
                   <button

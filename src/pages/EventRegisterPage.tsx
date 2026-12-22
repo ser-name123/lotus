@@ -7,6 +7,7 @@ import {
 import { getUpcomingEventBySlug } from '../data/events'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCurrency } from '../context/CurrencyContext'
+import { CurrencySwitcher } from '../components/CurrencySwitcher'
 
 const TOTAL_SEATS_PER_SESSION = 10
 const INITIAL_BOOKED: Record<string, number> = {
@@ -114,7 +115,10 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             <h1 className="register-title">{event.title}</h1>
 
             <div className="register-price-block">
-              <p className="register-price">{formatPrice(totalAmount)}</p>
+              <div className="amount-currency-row">
+                <p className="register-price">{formatPrice(totalAmount)}</p>
+                <CurrencySwitcher />
+              </div>
               <p className="register-tax-note">{event.taxNote}</p>
             </div>
           </header>

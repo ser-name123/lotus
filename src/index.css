@@ -6,6 +6,9 @@
   --header-height: clamp(58px, 4.8vw, 72px);
   --nav-font-size: clamp(12px, 0.85vw, 13.5px);
   --side-padding: clamp(16px, 1.8vw, 28px);
+  --logo-width: clamp(72px, 6.8vw, 102px);
+  --header-logo-gap: clamp(32px, 3.8vw, 60px);
+  --content-align-x: calc(var(--side-padding) + var(--logo-width) + var(--header-logo-gap));
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -39,6 +42,13 @@ body {
 a {
   color: var(--text-primary);
   text-decoration: none;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 a:focus-visible,
@@ -237,22 +247,10 @@ button:focus-visible {
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 
-.header-scroll-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1.5px;
-  background-color: var(--text-primary);
-  transform-origin: left center;
-  pointer-events: none;
-  z-index: 65;
-}
-
 .header-left {
   display: flex;
   align-items: center;
-  gap: clamp(32px, 3.8vw, 60px);
+  gap: var(--header-logo-gap);
 }
 
 .header-right {
@@ -265,7 +263,7 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  width: clamp(72px, 6.8vw, 102px);
+  width: var(--logo-width);
   height: clamp(34px, 3.2vw, 46px);
   overflow: hidden;
 }
@@ -340,6 +338,69 @@ button:focus-visible {
 }
 
 .header-currency-dropdown.is-open .header-currency-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.amount-currency-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inline-currency-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.inline-currency-trigger {
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  outline: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 11px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 4px 10px;
+  transition: border-color 0.16s ease, text-shadow 0.16s ease;
+}
+
+.inline-currency-trigger:hover,
+.inline-currency-dropdown.is-open .inline-currency-trigger {
+  border-color: var(--text-primary);
+  text-shadow: 0.35px 0 0 var(--text-primary);
+}
+
+.inline-currency-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 2px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  min-width: 72px;
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.18s var(--ease-editorial),
+    transform 0.18s var(--ease-editorial),
+    visibility 0.18s ease;
+}
+
+.inline-currency-dropdown.is-open .inline-currency-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -973,7 +1034,8 @@ button:focus-visible {
 
 .store-banner {
   width: 100%;
-  padding: clamp(22px, 2.4vw, 36px) clamp(20px, 8.6vw, 128px);
+  padding: clamp(22px, 2.4vw, 36px) clamp(20px, 8.6vw, 128px)
+    clamp(22px, 2.4vw, 36px) var(--content-align-x);
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
@@ -1097,7 +1159,8 @@ button:focus-visible {
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: clamp(56px, 7.2vw, 112px) clamp(20px, 8.6vw, 128px);
+  padding: clamp(56px, 7.2vw, 112px) clamp(20px, 8.6vw, 128px)
+    clamp(56px, 7.2vw, 112px) var(--content-align-x);
   gap: clamp(40px, 8vw, 120px);
 }
 
@@ -1218,35 +1281,44 @@ button:focus-visible {
   color: var(--text-primary);
 }
 
+.events-page .store-banner {
+  padding: clamp(16px, 1.8vw, 26px) clamp(20px, 4.5vw, 68px)
+    clamp(16px, 1.8vw, 26px) var(--content-align-x);
+}
+
+.events-page .store-meta {
+  margin-right: 0;
+}
+
 .events-intro-section {
   width: 100%;
-  padding: clamp(32px, 3.8vw, 56px) clamp(20px, 8.6vw, 128px)
-    clamp(24px, 3vw, 44px);
+  padding: clamp(24px, 2.8vw, 42px) clamp(20px, 6vw, 92px)
+    clamp(16px, 2vw, 28px) var(--content-align-x);
 }
 
 .events-intro-copy {
-  max-width: 76%;
+  max-width: 86%;
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 1.5vw, 22px);
+  gap: clamp(12px, 1.3vw, 18px);
 }
 
 .events-intro-paragraph {
-  font-size: clamp(13px, 0.92vw, 14.5px);
+  font-size: clamp(12.5px, 0.9vw, 13.5px);
   font-weight: 300;
   font-variation-settings: 'wght' 300;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--text-primary);
 }
 
 .events-section-heading {
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: clamp(15px, 1.15vw, 18px);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
   line-height: 1.4;
   letter-spacing: 0.01em;
   color: var(--text-primary);
-  margin-top: clamp(44px, 5vw, 76px);
+  margin-top: clamp(28px, 3.6vw, 52px);
 }
 
 .events-section-heading--past {
@@ -1261,14 +1333,17 @@ button:focus-visible {
 
 .event-upcoming-row {
   display: grid;
-  grid-template-columns: 23.5% 1fr;
-  align-items: stretch;
+  grid-template-columns: clamp(240px, 25.5vw, 370px) 1fr;
+  align-items: center;
+  gap: clamp(36px, 5.8vw, 88px);
+  padding: clamp(20px, 1.8vw, 26px) clamp(20px, 6vw, 92px)
+    clamp(20px, 1.8vw, 26px) clamp(20px, 5.5vw, 84px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .event-upcoming-photo {
   width: 100%;
-  aspect-ratio: 647 / 980;
+  aspect-ratio: 365 / 470;
   overflow: hidden;
   background-color: #f3f1ee;
 }
@@ -1296,9 +1371,8 @@ button:focus-visible {
 .event-upcoming-content {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(64px, 12vw, 180px) clamp(24px, 8.6vw, 128px)
-    clamp(24px, 2.8vw, 40px) clamp(28px, 6.2vw, 94px);
+  justify-content: center;
+  padding: 0;
 }
 
 .event-upcoming-details {
@@ -1338,7 +1412,7 @@ button:focus-visible {
 }
 
 .event-upcoming-cta-wrap {
-  margin-top: clamp(32px, 4vw, 60px);
+  margin-top: clamp(48px, 5.5vw, 84px);
 }
 
 .event-register-link {
@@ -1358,12 +1432,13 @@ button:focus-visible {
 
 .events-past-section {
   width: 100%;
-  padding-top: clamp(64px, 8vw, 124px);
-  padding-bottom: clamp(80px, 12vw, 180px);
+  padding-top: 0;
+  padding-bottom: clamp(72px, 10vw, 150px);
 }
 
 .events-past-header {
-  padding: 0 clamp(20px, 8.6vw, 128px) clamp(18px, 2vw, 28px);
+  padding: clamp(52px, 5.6vw, 84px) clamp(20px, 6vw, 92px)
+    clamp(28px, 3.2vw, 48px) var(--content-align-x);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -1376,8 +1451,8 @@ button:focus-visible {
 .event-past-card {
   display: flex;
   flex-direction: column;
-  padding: clamp(24px, 3vw, 44px) clamp(20px, 3.2vw, 48px)
-    clamp(28px, 3.4vw, 50px);
+  padding: clamp(24px, 2.8vw, 40px) clamp(24px, 4.8vw, 72px)
+    clamp(28px, 3.2vw, 48px);
   border-right: 1px solid var(--border-hairline);
 }
 
@@ -1387,7 +1462,7 @@ button:focus-visible {
 
 .event-past-photo {
   width: 100%;
-  aspect-ratio: 4 / 4.4;
+  aspect-ratio: 325 / 275;
   overflow: hidden;
   background-color: #f3f1ee;
 }
@@ -1855,14 +1930,15 @@ button:focus-visible {
   border-top: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
 }
 
 .register-meta-row {
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  gap: 2px;
   font-size: clamp(13px, 0.9vw, 14px);
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--text-primary);
 }
 
@@ -1902,7 +1978,8 @@ button:focus-visible {
 
 .giftcard-section {
   width: 100%;
-  padding: clamp(44px, 5.5vw, 84px) clamp(20px, 8.6vw, 128px) 0;
+  padding: clamp(44px, 5.5vw, 84px) clamp(20px, 8.6vw, 128px) 0
+    var(--content-align-x);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: clamp(36px, 6.5vw, 110px);
@@ -2351,7 +2428,7 @@ button:focus-visible {
 .people-intro-section {
   width: 100%;
   padding: clamp(40px, 5vw, 76px) clamp(20px, 8.6vw, 128px)
-    clamp(32px, 4vw, 56px);
+    clamp(32px, 4vw, 56px) var(--content-align-x);
 }
 
 .people-intro-line {
@@ -2379,7 +2456,7 @@ button:focus-visible {
 .people-grid-section {
   width: 100%;
   padding: 0 clamp(20px, 11vw, 160px) clamp(64px, 8vw, 120px)
-    clamp(20px, 7.2vw, 108px);
+    var(--content-align-x);
   display: flex;
   flex-direction: column;
   gap: clamp(14px, 1.4vw, 22px);
@@ -2733,7 +2810,7 @@ button:focus-visible {
   width: 100%;
   min-height: clamp(280px, 38vw, 540px);
   padding: clamp(24px, 2.6vw, 40px) clamp(20px, 8.6vw, 128px)
-    clamp(20px, 2.2vw, 32px);
+    clamp(20px, 2.2vw, 32px) var(--content-align-x);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2945,7 +3022,7 @@ button:focus-visible {
 .daydreaming-topics-section {
   width: 100%;
   padding: clamp(64px, 11vw, 165px) clamp(20px, 8.6vw, 128px)
-    clamp(24px, 2.8vw, 42px);
+    clamp(24px, 2.8vw, 42px) var(--content-align-x);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -3153,7 +3230,7 @@ button:focus-visible {
 .services-intro-section {
   width: 100%;
   padding: clamp(36px, 4.4vw, 64px) clamp(20px, 8.6vw, 128px)
-    clamp(32px, 4vw, 56px);
+    clamp(32px, 4vw, 56px) var(--content-align-x);
 }
 
 .services-intro-copy {
@@ -3354,7 +3431,7 @@ button:focus-visible {
 .connect-directory {
   width: 100%;
   padding: clamp(44px, 5.5vw, 84px) clamp(20px, 8.6vw, 128px) 0
-    clamp(20px, 15vw, 216px);
+    var(--content-align-x);
 }
 
 .connect-column {
@@ -3449,19 +3526,6 @@ button:focus-visible {
   border-color: var(--text-primary);
   color: #ffffff;
   transform: translateY(-2px);
-}
-
-/* =========================================
-   Ultrawide Desktop Refinement (>= 1800px)
-   ========================================= */
-@media (min-width: 1800px) {
-  .store-banner,
-  .store-info-section,
-  .events-intro-section,
-  .events-past-header {
-    max-width: 1760px;
-    margin-inline: auto;
-  }
 }
 
 /* =========================================
@@ -3679,6 +3743,8 @@ button:focus-visible {
 
   .event-upcoming-row {
     grid-template-columns: 1fr;
+    padding: 24px var(--side-padding) 32px;
+    gap: 24px;
   }
 
   .event-upcoming-photo {
@@ -3687,7 +3753,7 @@ button:focus-visible {
   }
 
   .event-upcoming-content {
-    padding: 24px var(--side-padding) 32px;
+    padding: 0;
   }
 
   .events-past-section {

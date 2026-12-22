@@ -4,11 +4,6 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from 'react'
-import {
-  CURRENCY_LIST,
-  useCurrency,
-  type CurrencyCode,
-} from '../context/CurrencyContext'
 
 const SHOP_SUBMENU = [
   { label: 'Events', href: '/events', isRoute: true },
@@ -37,23 +32,15 @@ interface HeaderProps {
 }
 
 export function Header({ currentPath, onNavigate }: HeaderProps) {
-  const { currency, setCurrency } = useCurrency()
   const [shopMenuOpen, setShopMenuOpen] = useState(false)
-  const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileShopOpen, setMobileShopOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const currencyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = window.scrollY
-      setIsScrolled(scrollTop > 12)
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight
-      setScrollProgress(docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0)
+      setIsScrolled(window.scrollY > 12)
     }
 
     handleScroll()
@@ -69,18 +56,11 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
       ) {
         setShopMenuOpen(false)
       }
-      if (
-        currencyRef.current &&
-        !currencyRef.current.contains(event.target as Node)
-      ) {
-        setCurrencyMenuOpen(false)
-      }
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setShopMenuOpen(false)
-        setCurrencyMenuOpen(false)
         setMobileMenuOpen(false)
       }
     }
@@ -194,45 +174,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
         </div>
 
         <div className="header-right">
-          <div
-            ref={currencyRef}
-            className={`header-currency-dropdown${
-              currencyMenuOpen ? ' is-open' : ''
-            }`}
-            onMouseEnter={() => setCurrencyMenuOpen(true)}
-            onMouseLeave={() => setCurrencyMenuOpen(false)}
-          >
-            <button
-              type="button"
-              className="header-currency-trigger"
-              aria-haspopup="listbox"
-              aria-expanded={currencyMenuOpen}
-              aria-label={`Currency: ${currency}`}
-              onClick={() => setCurrencyMenuOpen((prev) => !prev)}
-            >
-              {currency}
-            </button>
-
-            <ul className="header-currency-menu" role="listbox">
-              {CURRENCY_LIST.map((code) => (
-                <li key={code} role="option" aria-selected={currency === code}>
-                  <button
-                    type="button"
-                    className={`header-currency-option${
-                      currency === code ? ' is-active' : ''
-                    }`}
-                    onClick={() => {
-                      setCurrency(code as CurrencyCode)
-                      setCurrencyMenuOpen(false)
-                    }}
-                  >
-                    {code}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <a
             href="/jaipur-store"
             className={`nav-link nav-link--store${
@@ -258,14 +199,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
             </span>
           </button>
         </div>
-
-        {scrollProgress > 0 && (
-          <div
-            className="header-scroll-progress"
-            style={{ transform: `scaleX(${scrollProgress})` }}
-            aria-hidden="true"
-          />
-        )}
       </header>
 
       {/* Mobile Navigation Drawer */}
@@ -350,24 +283,6 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               <span className="mobile-store-tag">Flagship</span>
             </a>
           </nav>
-
-          <div className="mobile-currency-row">
-            <span className="mobile-currency-label">CURRENCY</span>
-            <div className="mobile-currency-pills">
-              {CURRENCY_LIST.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={`mobile-currency-pill${
-                    currency === code ? ' is-active' : ''
-                  }`}
-                  onClick={() => setCurrency(code)}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className="mobile-drawer-divider" />
 
