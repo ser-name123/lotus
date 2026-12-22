@@ -41,7 +41,7 @@ function PersonCard({
 }) {
   return (
     <article
-      className="people-card"
+      className="people-card norlha-hover-card"
       tabIndex={0}
       role="button"
       data-reveal
@@ -53,7 +53,7 @@ function PersonCard({
           onOpen(member.id)
         }
       }}
-      aria-label={`View ${member.name} in gallery`}
+      aria-label={`${member.name} — ${member.occupation}`}
     >
       <img
         src={member.image}
@@ -61,6 +61,14 @@ function PersonCard({
         className="people-card-img"
         loading="lazy"
       />
+      <div className="norlha-hover-overlay" aria-hidden="true">
+        <p className="norlha-hover-top">{member.name}</p>
+        <p className="norlha-hover-bottom">
+          {member.tenure
+            ? `${member.occupation} at Lotus Veda for ${member.tenure}.`
+            : `${member.occupation} at Lotus Veda.`}
+        </p>
+      </div>
     </article>
   )
 }
@@ -259,7 +267,7 @@ export function PeoplePage() {
         {CRAFT_ESSAY_TOP.map((photo) => (
           <figure
             key={photo.id}
-            className="essay-frame essay-frame--wide essay-frame--clickable"
+            className="essay-frame essay-frame--wide essay-frame--clickable norlha-hover-card"
             tabIndex={0}
             role="button"
             data-reveal="curtain"
@@ -277,6 +285,10 @@ export function PeoplePage() {
               className="essay-img"
               loading="lazy"
             />
+            <figcaption className="norlha-hover-overlay" aria-hidden="true">
+              <p className="norlha-hover-top">Lotus Veda Studio</p>
+              <p className="norlha-hover-bottom">{photo.alt}</p>
+            </figcaption>
           </figure>
         ))}
 
@@ -284,7 +296,7 @@ export function PeoplePage() {
           {CRAFT_ESSAY_PAIR_ONE.map((photo, index) => (
             <figure
               key={photo.id}
-              className="essay-frame essay-frame--clickable"
+              className="essay-frame essay-frame--clickable norlha-hover-card"
               tabIndex={0}
               role="button"
               data-reveal
@@ -303,13 +315,17 @@ export function PeoplePage() {
                 className="essay-img"
                 loading="lazy"
               />
+              <figcaption className="norlha-hover-overlay" aria-hidden="true">
+                <p className="norlha-hover-top">Behind the Scenes</p>
+                <p className="norlha-hover-bottom">{photo.alt}</p>
+              </figcaption>
             </figure>
           ))}
         </div>
 
         <div className="essay-mosaic-split">
           <figure
-            className="essay-frame essay-mosaic-feature essay-frame--clickable"
+            className="essay-frame essay-mosaic-feature essay-frame--clickable norlha-hover-card"
             tabIndex={0}
             role="button"
             data-reveal="curtain"
@@ -327,13 +343,17 @@ export function PeoplePage() {
               className="essay-img"
               loading="lazy"
             />
+            <figcaption className="norlha-hover-overlay" aria-hidden="true">
+              <p className="norlha-hover-top">Natural Indigo</p>
+              <p className="norlha-hover-bottom">{CRAFT_ESSAY_FEATURE.alt}</p>
+            </figcaption>
           </figure>
 
           <div className="essay-mosaic-grid">
             {CRAFT_ESSAY_MOSAIC.map((photo, index) => (
               <figure
                 key={photo.id}
-                className="essay-frame essay-mosaic-tile essay-frame--clickable"
+                className="essay-frame essay-mosaic-tile essay-frame--clickable norlha-hover-card"
                 tabIndex={0}
                 role="button"
                 data-reveal
@@ -354,6 +374,10 @@ export function PeoplePage() {
                   className="essay-img"
                   loading="lazy"
                 />
+                <figcaption className="norlha-hover-overlay" aria-hidden="true">
+                  <p className="norlha-hover-top">Craft Detail</p>
+                  <p className="norlha-hover-bottom">{photo.alt}</p>
+                </figcaption>
               </figure>
             ))}
           </div>
@@ -362,7 +386,7 @@ export function PeoplePage() {
         {CRAFT_ESSAY_MID.map((photo) => (
           <figure
             key={photo.id}
-            className="essay-frame essay-frame--wide essay-frame--clickable"
+            className="essay-frame essay-frame--wide essay-frame--clickable norlha-hover-card"
             tabIndex={0}
             role="button"
             data-reveal="curtain"
@@ -380,6 +404,10 @@ export function PeoplePage() {
               className="essay-img"
               loading="lazy"
             />
+            <figcaption className="norlha-hover-overlay" aria-hidden="true">
+              <p className="norlha-hover-top">Community</p>
+              <p className="norlha-hover-bottom">{photo.alt}</p>
+            </figcaption>
           </figure>
         ))}
 
@@ -387,7 +415,7 @@ export function PeoplePage() {
           {CRAFT_ESSAY_PAIR_TWO.map((photo, index) => (
             <figure
               key={photo.id}
-              className="essay-frame essay-frame--clickable"
+              className="essay-frame essay-frame--clickable norlha-hover-card"
               tabIndex={0}
               role="button"
               data-reveal
@@ -406,12 +434,16 @@ export function PeoplePage() {
                 className="essay-img"
                 loading="lazy"
               />
+              <figcaption className="norlha-hover-overlay" aria-hidden="true">
+                <p className="norlha-hover-top">Jaipur Atelier</p>
+                <p className="norlha-hover-bottom">{photo.alt}</p>
+              </figcaption>
             </figure>
           ))}
         </div>
 
         <figure
-          className="essay-frame essay-frame--wide essay-frame--clickable"
+          className="essay-frame essay-frame--wide essay-frame--clickable norlha-hover-card"
           tabIndex={0}
           role="button"
           data-reveal="curtain"
@@ -429,6 +461,10 @@ export function PeoplePage() {
             className="essay-img"
             loading="lazy"
           />
+          <figcaption className="norlha-hover-overlay" aria-hidden="true">
+            <p className="norlha-hover-top">Handmade</p>
+            <p className="norlha-hover-bottom">{CRAFT_ESSAY_CLOSING.alt}</p>
+          </figcaption>
         </figure>
       </section>
 
