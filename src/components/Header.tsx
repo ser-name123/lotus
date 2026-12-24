@@ -9,8 +9,8 @@ const SHOP_SUBMENU = [
   { label: 'Events', href: '/events', isRoute: true },
   { label: 'Service packages', href: '/in-store-services', isRoute: true },
   { label: 'Gift card', href: '/shop', isRoute: true },
-  { label: 'Reworn garments', href: '/shop', isRoute: true },
-  { label: 'One of a kind', href: '/shop', isRoute: true },
+  { label: 'Reworn garments', href: '/reworn-garments', isRoute: true },
+  { label: 'One of a kind', href: '/one-of-a-kind', isRoute: true },
 ]
 
 const MOBILE_SECONDARY_LINKS = [
@@ -135,19 +135,16 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               onMouseEnter={() => setShopMenuOpen(true)}
               onMouseLeave={() => setShopMenuOpen(false)}
             >
-              <a
-                href="/shop"
-                className={`nav-link nav-dropdown-trigger${
-                  currentPath === '/shop' ? ' is-active' : ''
-                }`}
+              <button
+                type="button"
+                className="nav-link nav-dropdown-trigger"
                 data-text="SHOP- other than clothes"
                 aria-expanded={shopMenuOpen}
                 aria-haspopup="true"
-                aria-current={currentPath === '/shop' ? 'page' : undefined}
-                onClick={(e) => handleRouteClick(e, '/shop')}
+                onClick={() => setShopMenuOpen((prev) => !prev)}
               >
                 SHOP- other than clothes
-              </a>
+              </button>
 
               <ul className="nav-submenu" role="menu">
                 {SHOP_SUBMENU.map((item) => (

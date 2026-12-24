@@ -1,15 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
-const ENQUIRY_SECTIONS = [
-  'INTERNATIONAL WHOLESALE ENQUIRIES :',
-  'FOR COLLABORATIONS:',
-  'CAREER:',
-  'POST:',
-  'PRESS ENQUIRIES:',
-  'LEGAL ENQUIRIES:',
-]
-
 export function ConnectPage() {
   const pageRef = useScrollReveal<HTMLElement>()
   const [showTopBtn, setShowTopBtn] = useState(false)
@@ -32,7 +23,7 @@ export function ConnectPage() {
         </div>
       </section>
 
-      {/* Section 2: 9-Block Left-Offset Editorial Directory */}
+      {/* Section 2: 3-Block Left-Offset Editorial Directory */}
       <section className="connect-directory" aria-label="Contact directory">
         <div className="connect-column">
           {/* 1. CALL */}
@@ -45,10 +36,9 @@ export function ConnectPage() {
                 </a>
               </p>
               <div className="connect-subblock">
-                <p>call us at</p>
-                <p>10.00am - 6.00pm (India time)</p>
-                <p>monday - saturday</p>
-                <p>closed on holi and diwali</p>
+                <p>10.00am - 6.00pm</p>
+                <p>Monday - Saturday</p>
+                <p>Closed on holi and diwali</p>
               </div>
             </div>
           </div>
@@ -62,19 +52,20 @@ export function ConnectPage() {
             <h2 className="connect-heading">EMAIL:</h2>
             <div className="connect-body">
               <p className="connect-lead">
-                You can send an email{' '}
                 <a
-                  href="mailto:lotusvedaaa@gmail.com"
+                  href="mailto:lotus.veda@yahoo.com"
                   className="connect-link"
                 >
-                  lotusvedaaa@gmail.com
+                  lotus.veda@yahoo.com
                 </a>
               </p>
+              <div className="connect-subblock">
+                <p>For International Wholesale Enquiries</p>
+                <p>For Collaborations and any other queries.</p>
+              </div>
               <p className="connect-subblock">
-                Please include as much information as you can, including your
-                order number if relevant, so that we can try and resolve your
-                query immediately. We aim to respond to all emails within 3
-                working days - but at busy times this may take a little longer.
+                We usually reply to all emails within 3 working days, though it
+                may take us a little longer during busy times.
               </p>
             </div>
           </div>
@@ -90,24 +81,15 @@ export function ConnectPage() {
               <address className="connect-address">
                 <p>
                   3rd Floor, KK Square 2, Prithviraj Rd, C Scheme, Jaipur,
-                  Rajasthan 302005
-                </p>
-                <p>India</p>
-                <p>
-                  <a href="tel:+919990909090" className="connect-link">
-                    +91 9990909090
-                  </a>
-                </p>
-                <p>
-                  email:{' '}
-                  <a
-                    href="mailto:lotusvedaaa@gmail.com"
-                    className="connect-link"
-                  >
-                    lotusvedaaa@gmail.com
-                  </a>
+                  Rajasthan 302005 , INDIA
                 </p>
               </address>
+
+              <div className="connect-subblock">
+                <p>10.00am - 8.00pm</p>
+                <p>Open all days</p>
+                <p>closed on diwali and holi</p>
+              </div>
 
               <div className="connect-directions-wrap">
                 <a
@@ -122,30 +104,6 @@ export function ConnectPage() {
               </div>
             </div>
           </div>
-
-          {/* 4–9. Enquiry Categories */}
-          {ENQUIRY_SECTIONS.map((heading, index) => (
-            <div
-              key={heading}
-              className="connect-block"
-              data-reveal
-              style={{ '--reveal-delay': `${(index % 3) * 40}ms` } as CSSProperties}
-            >
-              <h2 className="connect-heading">{heading}</h2>
-              <div className="connect-body">
-                <p>
-                  Please email at{' '}
-                  <a
-                    href="mailto:lotusvedaaa@gmail.com"
-                    className="connect-link"
-                  >
-                    lotusvedaaa@gmail.com
-                  </a>
-                </p>
-                <p>for enquiries</p>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 

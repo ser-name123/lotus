@@ -45,6 +45,7 @@ export function AboutPage() {
         >
           <p>Things we think about</p>
           <p>Picture book</p>
+          <p>Sharing some moments of work.joy.and more joys</p>
         </div>
       </section>
 

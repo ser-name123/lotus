@@ -24,12 +24,12 @@ const IN_STORE_SERVICES = [
 
 const WHAT_TO_BUY = [
   'Womens wear',
-  'mens wear',
-  'textiles',
-  'home',
-  'ceramics',
-  'jewellery',
-  'furniture on order',
+  'Mens wear',
+  'Textiles',
+  'Home',
+  'Ceramics',
+  'Jewellery',
+  'Furniture on order',
 ]
 
 interface JaipurStorePageProps {
@@ -70,7 +70,9 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
           style={{ '--reveal-delay': '90ms' } as CSSProperties}
         >
           <span className="store-meta-light">LOTUS VEDA</span>
-          <span className="store-meta-regular">FLAGSHIP STORE</span>
+          <span className="store-meta-regular">
+            FLAGSHIP STORE / DREAM COME TRUE
+          </span>
           <span className="store-meta-regular store-meta-date">090825</span>
         </div>
       </section>
@@ -109,9 +111,27 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
 
             <div className="store-paragraphs-group">
               <p
+                className="store-subheading"
+                data-reveal
+                style={{ '--reveal-delay': '40ms' } as CSSProperties}
+              >
+                Architecture of the Store:
+              </p>
+
+              <p
                 className="store-paragraph"
                 data-reveal
                 style={{ '--reveal-delay': '60ms' } as CSSProperties}
+              >
+                When we began, we wanted the store to be simple and minimal, so
+                we took the ashram as our inspiration. We tried to keep
+                everything as natural and locally sourced as possible.
+              </p>
+
+              <p
+                className="store-paragraph"
+                data-reveal
+                style={{ '--reveal-delay': '90ms' } as CSSProperties}
               >
                 Lotus Veda is more than a retail space. It is a place to slow
                 down, see how things are made, and feel the care behind them.
@@ -122,7 +142,7 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
               <p
                 className="store-paragraph"
                 data-reveal
-                style={{ '--reveal-delay': '120ms' } as CSSProperties}
+                style={{ '--reveal-delay': '130ms' } as CSSProperties}
               >
                 The floor is autumn-brown sandstone, and the walls are finished
                 in chemical-free lime wash. Furniture is made of pure wood, and
@@ -135,7 +155,7 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
               <p
                 className="store-paragraph"
                 data-reveal
-                style={{ '--reveal-delay': '180ms' } as CSSProperties}
+                style={{ '--reveal-delay': '170ms' } as CSSProperties}
               >
                 The design is minimal, so the craft stays in focus. A library
                 invites visitors to sit and read, and a loom installed in the
@@ -147,20 +167,25 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
             </div>
           </div>
 
-          <p
-            className="store-closing-line"
+          <div
+            className="store-closing-group"
             data-reveal
             style={{ '--reveal-delay': '100ms' } as CSSProperties}
           >
-            A space rooted in craftsmanship, community, and the stories.
-          </p>
+            <p className="store-closing-line">
+              A space rooted in craftsmanship, community and stories.
+            </p>
+            <p className="store-closing-subline">
+              We would love to meet you and host you whenever you are in town.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Section 3: 3-Column Store Info, In-Store Services & What To Buy */}
+      {/* Section 3: 3-Column Store Info, What You Can Buy & In-Store Services */}
       <section className="store-info-section store-info-section--three">
         <div className="store-info-col" data-reveal>
-          <h2 className="store-info-heading">LOTUS VEDA JAIPUR</h2>
+          <h2 className="store-info-heading">ADDRESS</h2>
 
           <address className="store-address">
             <p>
@@ -185,23 +210,41 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
           <div className="store-contact-block">
             <p className="store-contact-row">
               Phone:{' '}
-              <a href="tel:+919809897687" className="store-contact-link">
-                +91 9809897687
+              <a href="tel:+919897670989" className="store-contact-link">
+                +91 9897670989
               </a>
             </p>
             <p className="store-contact-row">
               Email:{' '}
               <a
-                href="mailto:lotusvedaaa@gmail.com"
+                href="mailto:lotus.veda@yahoo.com"
                 className="store-contact-link"
               >
-                lotusvedaaa@gmail.com
+                lotus.veda@yahoo.com
               </a>
             </p>
             <p className="store-contact-row">
               Opening hours: All days , 10.00am - 8.00pm
             </p>
           </div>
+        </div>
+
+        <div className="store-info-col">
+          <h2 className="store-info-heading" data-reveal>
+            WHAT YOU CAN BUY IN THE STORE
+          </h2>
+
+          <ul className="store-services-list" data-reveal="cascade">
+            {WHAT_TO_BUY.map((item, index) => (
+              <li
+                key={item}
+                className="store-service-item"
+                style={{ '--item-index': index } as CSSProperties}
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="store-info-col">
@@ -239,24 +282,6 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
               FOR MORE INFORMATION CLICK HERE
             </a>
           </div>
-        </div>
-
-        <div className="store-info-col">
-          <h2 className="store-info-heading" data-reveal>
-            WHAT YOU CAN FIND IN THE STORE TO BUY
-          </h2>
-
-          <ul className="store-services-list" data-reveal="cascade">
-            {WHAT_TO_BUY.map((item, index) => (
-              <li
-                key={item}
-                className="store-service-item"
-                style={{ '--item-index': index } as CSSProperties}
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 

@@ -4,56 +4,8 @@ import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
 } from 'react'
-import { createPortal } from 'react-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { UPCOMING_EVENTS } from '../data/events'
-
-interface PastEventItem {
-  id: string
-  image: string
-  imageAlt: string
-  title: string
-  date: string
-  cta: string
-  objectPosition: string
-  story: string
-}
-
-const PAST_EVENTS: PastEventItem[] = [
-  {
-    id: 'past-1',
-    image: '/assets/event-past-1.jpg',
-    imageAlt: 'Slow stitch workshop with Kate Cunich at Lotus Veda',
-    title: 'SLOW STITCH WITH KATE CUNICH:',
-    date: '12.12.2026',
-    cta: 'CLICK HERE TO SEE THE EXPERIENCE',
-    objectPosition: 'center 70%',
-    story:
-      'An intimate afternoon of slow stitching with Kate Cunich inside the Lotus Veda Jaipur flagship store — exploring meditative hand-stitching, natural cotton swatches, conversation, and warm cups of chai.',
-  },
-  {
-    id: 'past-2',
-    image: '/assets/event-past-2.png',
-    imageAlt: 'Indigo dyed thread bobbins in brass bowl atop textile books',
-    title: 'SLOW STITCH WITH KATE CUNICH:',
-    date: '12.12.2026',
-    cta: 'CLICK HERE TO SEE THE EXPERIENCE',
-    objectPosition: 'center center',
-    story:
-      'Working with indigo-dyed threads, wooden bobbins, and our studio textile library, guests created personal stitched compositions rooted in quiet observation and slow craft.',
-  },
-  {
-    id: 'past-3',
-    image: '/assets/event-past-1.jpg',
-    imageAlt: 'Slow stitch textile session at Lotus Veda workshop room',
-    title: 'SLOW STITCH WITH KATE CUNICH:',
-    date: '12.12.2026',
-    cta: 'CLICK HERE TO SEE THE EXPERIENCE',
-    objectPosition: 'center 70%',
-    story:
-      'Gathered on cotton floor cushions beside sunlit sheer curtains, makers and visitors shared stories, stitches, and mithai — celebrating community around handmade textiles.',
-  },
-]
 
 interface EventsPageProps {
   onNavigate: (path: string) => void
@@ -61,7 +13,6 @@ interface EventsPageProps {
 
 export function EventsPage({ onNavigate }: EventsPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
-  const [selectedPast, setSelectedPast] = useState<PastEventItem | null>(null)
   const [showTopBtn, setShowTopBtn] = useState(false)
 
   useEffect(() => {
@@ -71,28 +22,9 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => {
-    if (!selectedPast) {
-      document.body.style.overflow = ''
-      return
-    }
-    document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedPast(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [selectedPast])
-
-  const handleRegisterClick = (
-    e: ReactMouseEvent<HTMLAnchorElement>,
-    slug: string,
-  ) => {
+  const handleRoute = (e: ReactMouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault()
-    onNavigate(`/events/${slug}`)
+    onNavigate(path)
   }
 
   return (
@@ -123,18 +55,13 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
       <section className="events-intro-section">
         <div className="events-intro-copy" data-reveal>
           <p className="events-intro-paragraph">
-            Lotus Veda - hosts - collaborates with people for various workshops
-            and
-            <br />
-            lets get together - connect and have fun.
-          </p>
-          <p className="events-intro-paragraph">
-            Lotus Veda is (also) a community space that hosts and collaborates
-            with people to bring a variety of workshops to life. Whether
-            you&apos;re looking to learn something new, share your own craft, or
-            simply meet like-minded souls, it&apos;s a place built on connection
-            and creativity. So come along, get together, connect, and have fun
-            with us over a cup of chai and mithai
+            Lotus Veda is also a community space that hosts and collaborates
+            with artists to bring a variety of workshops, music, art,
+            exhibitions and events to life. Whether you&apos;re looking to learn
+            something new, share your own craft, or simply meet like-minded
+            souls, it&apos;s a space to get together, connect, and have fun and
+            learn with us over a cup of chai or espresso and some Indian
+            mithais.
           </p>
         </div>
 
@@ -147,7 +74,7 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
         </h2>
       </section>
 
-      {/* Section 3: Upcoming Events Stacked Editorial Rows */}
+      {/* Section 3: Finalized Single Upcoming Event Row */}
       <section className="events-upcoming-section" aria-label="Upcoming events">
         {UPCOMING_EVENTS.map((event) => (
           <article key={event.id} className="event-upcoming-row">
@@ -172,7 +99,10 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
                   ))}
                 </div>
 
-                <p className="event-upcoming-schedule">{event.schedule}</p>
+                <div className="event-upcoming-schedule">
+                  <p>{event.dateRange}</p>
+                  <p>{event.timeRange}</p>
+                </div>
               </div>
 
               <div className="event-upcoming-cta-wrap">
@@ -180,7 +110,7 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
                   href={`/events/${event.slug}`}
                   className="click-here-link"
                   data-text={event.cta}
-                  onClick={(e) => handleRegisterClick(e, event.slug)}
+                  onClick={(e) => handleRoute(e, `/events/${event.slug}`)}
                 >
                   {event.cta}
                 </a>
@@ -190,7 +120,7 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
         ))}
       </section>
 
-      {/* Section 4: Past Events 3-Column Grid */}
+      {/* Section 4: Past Events — Single Card in 3-Column Hairline Grid */}
       <section className="events-past-section" aria-label="Past events">
         <div className="events-past-header" data-reveal>
           <h2 className="events-section-heading events-section-heading--past">
@@ -199,90 +129,45 @@ export function EventsPage({ onNavigate }: EventsPageProps) {
         </div>
 
         <div className="events-past-grid">
-          {PAST_EVENTS.map((event, index) => (
-            <article
-              key={event.id}
-              className="event-past-card"
-              data-reveal
-              style={{ '--reveal-delay': `${index * 80}ms` } as CSSProperties}
-            >
-              <div className="event-past-photo">
-                <img
-                  src={event.image}
-                  alt={event.imageAlt}
-                  className="event-past-img"
-                  style={{ objectPosition: event.objectPosition }}
-                  loading="lazy"
-                />
-              </div>
+          <article className="event-past-card" data-reveal>
+            <div className="event-past-photo">
+              <img
+                src="/assets/event-past-1.jpg"
+                alt="Slow stitch workshop with Kate Cunich at Lotus Veda"
+                className="event-past-img"
+                style={{ objectPosition: 'center 70%' }}
+                loading="lazy"
+              />
+            </div>
 
-              <div className="event-past-meta">
-                <h3 className="event-past-title">{event.title}</h3>
-                <span className="event-past-date">{event.date}</span>
-              </div>
+            <div className="event-past-meta">
+              <h3 className="event-past-title">
+                SLOW STITCH WITH KATE CUNICH:
+              </h3>
+              <span className="event-past-date">12.12.2026</span>
+            </div>
 
-              <p className="event-past-excerpt">{event.story}</p>
+            <p className="event-past-excerpt">
+              The art of slow hand embroidery with handwoven textiles and cotton
+              threads
+            </p>
 
-              <div className="event-past-cta-wrap">
-                <button
-                  type="button"
-                  className="click-here-link"
-                  data-text={event.cta}
-                  onClick={() => setSelectedPast(event)}
-                >
-                  {event.cta}
-                </button>
-              </div>
-            </article>
-          ))}
+            <div className="event-past-cta-wrap">
+              <a
+                href="/events/experience"
+                className="click-here-link"
+                data-text="CLICK HERE TO SEE THE EXPERIENCE"
+                onClick={(e) => handleRoute(e, '/events/experience')}
+              >
+                CLICK HERE TO SEE THE EXPERIENCE
+              </a>
+            </div>
+          </article>
+
+          <div className="event-past-card event-past-card--empty" aria-hidden="true" />
+          <div className="event-past-card event-past-card--empty" aria-hidden="true" />
         </div>
       </section>
-
-      {selectedPast &&
-        createPortal(
-          <div
-            className="journal-reader-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedPast.title}
-            onClick={() => setSelectedPast(null)}
-          >
-            <article
-              className="journal-reader-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="journal-reader-top">
-                <span className="journal-reader-meta">
-                  PAST EVENT · {selectedPast.date}
-                </span>
-                <button
-                  type="button"
-                  className="gallery-lightbox-close"
-                  onClick={() => setSelectedPast(null)}
-                >
-                  CLOSE ×
-                </button>
-              </div>
-
-              <h2 className="journal-reader-title">
-                {selectedPast.title.replace(/:$/, '')}
-              </h2>
-
-              <div className="event-modal-photo">
-                <img
-                  src={selectedPast.image}
-                  alt={selectedPast.imageAlt}
-                  style={{ objectPosition: selectedPast.objectPosition }}
-                />
-              </div>
-
-              <div className="journal-reader-copy">
-                <p>{selectedPast.story}</p>
-              </div>
-            </article>
-          </div>,
-          document.body,
-        )}
 
       <button
         type="button"

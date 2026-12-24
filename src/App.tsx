@@ -6,10 +6,13 @@ import { HomePage } from './pages/HomePage'
 import { JaipurStorePage } from './pages/JaipurStorePage'
 import { EventsPage } from './pages/EventsPage'
 import { EventRegisterPage } from './pages/EventRegisterPage'
+import { EventExperiencePage } from './pages/EventExperiencePage'
 import { ShopPage } from './pages/ShopPage'
+import { ComingSoonPage } from './pages/ComingSoonPage'
 import { PeoplePage } from './pages/PeoplePage'
 import { AboutPage } from './pages/AboutPage'
 import { DaydreamingPage } from './pages/DaydreamingPage'
+import { ConversationArticlePage } from './pages/ConversationArticlePage'
 import { InStoreServicesPage } from './pages/InStoreServicesPage'
 import { ConnectPage } from './pages/ConnectPage'
 
@@ -33,7 +36,7 @@ function App() {
       if (!(target instanceof Element)) return false
       return Boolean(
         target.closest(
-          'img, .hero-frame, .store-photo-col, .event-upcoming-photo, .event-past-photo, .register-photo-frame, .people-card, .essay-frame, .journal-tile, .services-hero-frame, .giftcard-canvas, .norlha-hover-card',
+          'img, .hero-frame, .store-photo-col, .event-upcoming-photo, .event-past-photo, .register-photo-frame, .people-card, .essay-frame, .journal-tile, .services-hero-frame, .giftcard-canvas, .norlha-hover-card, .experience-hero-frame, .experience-portrait-col, .experience-gallery-tile',
         ),
       )
     }
@@ -67,41 +70,74 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const isEventDetail = currentPath.startsWith('/events/')
+  const isEventExperience = currentPath === '/events/experience'
+  const isEventDetail =
+    currentPath.startsWith('/events/') && !isEventExperience
+  const isConversationArticle = currentPath === '/conversations/website'
   const isScrollPage =
     currentPath === '/jaipur-store' ||
     currentPath === '/events' ||
+    isEventExperience ||
+    isEventDetail ||
     currentPath === '/shop' ||
     currentPath === '/gift-card' ||
+    currentPath === '/reworn-garments' ||
+    currentPath === '/one-of-a-kind' ||
     currentPath === '/people' ||
     currentPath === '/about' ||
     currentPath === '/daydreaming' ||
     currentPath === '/conversations' ||
+    isConversationArticle ||
     currentPath === '/in-store-services' ||
-    currentPath === '/connect' ||
-    isEventDetail
+    currentPath === '/connect'
 
   const renderPage = () => {
     if (currentPath === '/jaipur-store') {
       return <JaipurStorePage onNavigate={navigate} />
     }
     if (currentPath === '/events') return <EventsPage onNavigate={navigate} />
+    if (isEventExperience) {
+      return <EventExperiencePage onNavigate={navigate} />
+    }
+    if (isEventDetail) {
+      const slug = currentPath.slice('/events/'.length)
+      return <EventRegisterPage slug={slug} onNavigate={navigate} />
+    }
     if (currentPath === '/shop' || currentPath === '/gift-card') {
       return <ShopPage />
+    }
+    if (currentPath === '/reworn-garments') {
+      return (
+        <ComingSoonPage
+          titleLight="REWORN"
+          titleThin="GARMENTS"
+          subtitle="Circular Wardrobe"
+          description="A curated archive of pre-loved Lotus Veda pieces — returning soon."
+        />
+      )
+    }
+    if (currentPath === '/one-of-a-kind') {
+      return (
+        <ComingSoonPage
+          titleLight="ONE OF"
+          titleThin="A KIND"
+          subtitle="Limited Editions"
+          description="Singular handcrafted textiles and studio pieces — coming soon."
+        />
+      )
     }
     if (currentPath === '/people') return <PeoplePage />
     if (currentPath === '/about') return <AboutPage />
     if (currentPath === '/daydreaming' || currentPath === '/conversations') {
-      return <DaydreamingPage />
+      return <DaydreamingPage onNavigate={navigate} />
+    }
+    if (isConversationArticle) {
+      return <ConversationArticlePage onNavigate={navigate} />
     }
     if (currentPath === '/in-store-services') {
       return <InStoreServicesPage onNavigate={navigate} />
     }
     if (currentPath === '/connect') return <ConnectPage />
-    if (isEventDetail) {
-      const slug = currentPath.slice('/events/'.length)
-      return <EventRegisterPage slug={slug} onNavigate={navigate} />
-    }
     return <HomePage />
   }
 

@@ -2459,13 +2459,13 @@ button:focus-visible {
     var(--content-align-x);
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 1.4vw, 22px);
+  gap: 2px;
 }
 
 .people-grid-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.1vw, 18px);
+  gap: 2px;
   align-items: start;
 }
 
@@ -2518,12 +2518,10 @@ button:focus-visible {
   justify-content: space-between;
   align-items: flex-start;
   text-align: left;
-  background-color: rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(0, 0, 0, 0.28);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
   pointer-events: none;
 }
 
@@ -2872,12 +2870,12 @@ button:focus-visible {
   padding-top: clamp(64px, 12vw, 180px);
 }
 
-/* Editorial Photo Journal with Crisp White Borders Between Images */
+/* Editorial Photo Journal with Very Small White Borders Between Images */
 .about-journal-section {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   background-color: #ffffff;
 }
 
@@ -2885,7 +2883,7 @@ button:focus-visible {
   width: 100%;
   display: grid;
   grid-template-columns: 45% 55%;
-  gap: 4px;
+  gap: 2px;
   align-items: stretch;
   background-color: #ffffff;
 }
@@ -2893,19 +2891,19 @@ button:focus-visible {
 .journal-col-left {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .journal-col-right {
   display: grid;
   grid-template-rows: 29% 35% 36%;
-  gap: 4px;
+  gap: 2px;
 }
 
 .journal-subrow {
   display: grid;
   grid-template-columns: 62% 38%;
-  gap: 4px;
+  gap: 2px;
   height: 100%;
 }
 
@@ -2937,7 +2935,7 @@ button:focus-visible {
   width: 100%;
   display: grid;
   grid-template-columns: 38% 62%;
-  gap: 4px;
+  gap: 2px;
   align-items: stretch;
   background-color: #ffffff;
 }
@@ -4072,5 +4070,515 @@ button:focus-visible {
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px 12px;
+  }
+}
+
+/* =========================================
+   Client Feedback Additions (Dec 2026)
+   ========================================= */
+
+/* Header dropdown-only trigger button */
+.nav-link--trigger {
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Jaipur Store subheading & closing group */
+.store-subheading {
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.store-closing-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: clamp(24px, 2.8vw, 40px);
+}
+
+.store-closing-subline {
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+/* Compact event register title */
+.register-title--compact {
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+/* Gift Card Back Artwork + Live Overlay */
+.giftcard-canvas--back-art {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.giftcard-back-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.giftcard-back-art-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.giftcard-back-art-meta {
+  position: absolute;
+  top: 14.5%;
+  left: 3.5%;
+  min-width: 34%;
+  padding: 2px 6px 4px 2px;
+  background-color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(8.5px, 0.68vw, 10.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.42;
+  color: var(--text-primary);
+}
+
+.giftcard-back-art-value {
+  font-size: clamp(11px, 0.92vw, 14.5px);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  margin-bottom: 1px;
+}
+
+.giftcard-back-art-to {
+  position: absolute;
+  top: 41.5%;
+  left: 60%;
+  right: 5%;
+  padding: 2px 4px;
+  background-color: rgba(255, 255, 255, 0.96);
+  font-size: clamp(11px, 0.92vw, 14px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.giftcard-back-art-msg {
+  margin-top: 6px;
+  font-size: clamp(9px, 0.72vw, 11px);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.giftcard-back-art-love {
+  position: absolute;
+  bottom: 13.5%;
+  left: 82%;
+  right: 4%;
+  padding: 2px 4px;
+  background-color: rgba(255, 255, 255, 0.96);
+  font-size: clamp(9px, 0.72vw, 11px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.35;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Coming Soon Page (Reworn garments / One of a kind) */
+.coming-soon-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.coming-soon-body {
+  padding: clamp(80px, 12vw, 160px) clamp(20px, 8.6vw, 128px)
+    clamp(100px, 14vw, 180px) var(--content-align-x);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.coming-soon-label {
+  font-size: clamp(18px, 1.4vw, 22px);
+  font-weight: 200;
+  font-variation-settings: 'wght' 200;
+  letter-spacing: 0.14em;
+  color: var(--text-primary);
+}
+
+.coming-soon-copy {
+  max-width: 460px;
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+/* Event Experience Page (/events/experience) */
+.experience-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+.experience-subheader {
+  padding: clamp(28px, 3vw, 44px) clamp(20px, 8.6vw, 128px)
+    clamp(20px, 2.2vw, 32px) var(--content-align-x);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.experience-subheader-line {
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.experience-subheader-title {
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+}
+
+.experience-hero-section {
+  width: 100%;
+}
+
+.experience-hero-frame {
+  width: 100%;
+  aspect-ratio: 1280 / 593;
+  overflow: hidden;
+  background-color: #f3f1ee;
+}
+
+.experience-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.experience-split-section {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: clamp(32px, 5vw, 84px);
+  align-items: start;
+  padding: clamp(48px, 6vw, 96px) clamp(20px, 8.6vw, 128px) 0 0;
+}
+
+.experience-split-section--bottom {
+  padding-top: clamp(48px, 6vw, 96px);
+}
+
+.experience-portrait-col {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: #f3f1ee;
+}
+
+.experience-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.experience-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  background-color: #ffffff;
+}
+
+.experience-gallery-tile {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: #f3f1ee;
+}
+
+.experience-gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.experience-copy-col {
+  max-width: 580px;
+  padding-top: 4px;
+}
+
+.experience-heading {
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  margin-bottom: 18px;
+}
+
+.experience-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+/* Conversation Article Page (/conversations/website) */
+.article-page {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding-bottom: clamp(72px, 9vw, 130px);
+}
+
+.article-container {
+  padding: clamp(40px, 5vw, 72px) clamp(20px, 8.6vw, 128px) 0
+    var(--content-align-x);
+}
+
+.article-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.article-title {
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.article-date {
+  font-size: clamp(11.5px, 0.85vw, 13px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.article-body-grid {
+  display: grid;
+  grid-template-columns: clamp(90px, 10vw, 150px) minmax(0, 620px);
+  gap: clamp(24px, 3.6vw, 56px);
+  align-items: start;
+}
+
+.article-namaste-img {
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+  display: block;
+}
+
+.article-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.78;
+  color: var(--text-primary);
+}
+
+.article-closing-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.article-signoff {
+  text-align: right;
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+}
+
+.article-love {
+  color: #9e1b24;
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  letter-spacing: 0.08em;
+}
+
+/* In-Store Services static note & Garment Care modal */
+.services-card-note {
+  font-size: clamp(11.5px, 0.85vw, 13px);
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.services-modal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.garment-care-modal {
+  max-width: 640px;
+}
+
+.garment-care-lead {
+  font-size: 13.5px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.7;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+}
+
+.garment-care-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.garment-care-tier {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.garment-care-tier-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.garment-care-tier-num {
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.garment-care-tier-sub {
+  font-size: 12px;
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.garment-care-tier-price {
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variation-settings: 'wght' 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.garment-care-tier-desc {
+  font-size: 12.5px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.garment-care-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+/* Mobile Responsive for new pages & empty architectural grid slots */
+@media (max-width: 860px) {
+  .event-past-card--empty,
+  .daydreaming-card--empty {
+    display: none;
+  }
+
+  .coming-soon-body {
+    padding: 48px var(--side-padding) 64px;
+  }
+
+  .experience-subheader {
+    padding: 24px var(--side-padding) 20px;
+  }
+
+  .experience-split-section {
+    grid-template-columns: 1fr;
+    padding: 32px var(--side-padding) 0;
+    gap: 24px;
+  }
+
+  .experience-copy-col {
+    max-width: 100%;
+  }
+
+  .article-container {
+    padding: 28px var(--side-padding) 0;
+  }
+
+  .article-body-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .article-namaste-img {
+    max-width: 88px;
+  }
+
+  .services-modal-row {
+    grid-template-columns: 1fr;
   }
 }

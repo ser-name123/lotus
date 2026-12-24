@@ -8,10 +8,24 @@ const MAX_AMOUNT = 100000
 const STEP_AMOUNT = 500
 
 function formatDisplayDate(isoDate: string) {
-  if (!isoDate) return 'DD / MM / YYYY'
+  if (!isoDate) return '00.00.26'
   const [year, month, day] = isoDate.split('-')
   if (!year || !month || !day) return isoDate
-  return `${day}.${month}.${year}`
+  return `${day}.${month}.${year.slice(-2)}`
+}
+
+function getValidUptoDate(isoDate: string) {
+  if (!isoDate) return '00.00.27'
+  const [yearStr, monthStr, dayStr] = isoDate.split('-')
+  const year = Number(yearStr)
+  const month = Number(monthStr)
+  const day = Number(dayStr)
+  if (!year || !month || !day) return isoDate
+  const expiry = new Date(year + 1, month - 1, day)
+  const ey = String(expiry.getFullYear()).slice(-2)
+  const em = String(expiry.getMonth() + 1).padStart(2, '0')
+  const ed = String(expiry.getDate()).padStart(2, '0')
+  return `${ed}.${em}.${ey}`
 }
 
 function getTodayIso() {
@@ -32,6 +46,7 @@ export function ShopPage() {
   const [fromName, setFromName] = useState('')
   const [toName, setToName] = useState('')
   const [recipientEmail, setRecipientEmail] = useState('')
+  const [recipientWhatsApp, setRecipientWhatsApp] = useState('')
   const [message, setMessage] = useState('')
   const [deliveryDate, setDeliveryDate] = useState(getTodayIso)
   const [referenceCode, setReferenceCode] = useState('')
@@ -56,6 +71,7 @@ export function ShopPage() {
     setFromName('')
     setToName('')
     setRecipientEmail('')
+    setRecipientWhatsApp('')
     setMessage('')
     setDeliveryDate(getTodayIso())
     setReferenceCode('')
@@ -86,9 +102,45 @@ export function ShopPage() {
 
       {/* Section 2: Interactive 2-Step Gift Card Flow */}
       <section className="giftcard-section" aria-label="Gift Card configurator">
-        {/* Left Column: BOTH Front and Back Gift Card Previews */}
+        {/* Left Column: BACK FIRST, THEN FRONT */}
         <div className="giftcard-preview-col" data-reveal>
           <div className="giftcard-dual-stack">
+            {/* Back Card First (with client's new artwork + live overlay) */}
+            <div className="giftcard-stage">
+              <div
+                className="giftcard-canvas giftcard-canvas--back-art"
+                aria-label="Gift Card back live preview"
+              >
+                <img
+                  src="/assets/gift-card-back.jpg"
+                  alt="Lotus Veda Gift Card back artwork"
+                  className="giftcard-back-art-img"
+                />
+                <div className="giftcard-back-art-overlay">
+                  <div className="giftcard-back-art-meta">
+                    <p className="giftcard-back-art-value">
+                      Value : {formatPrice(amount)}
+                    </p>
+                    <p>Issue date : {formatDisplayDate(deliveryDate)}</p>
+                    <p>Valid upto : {getValidUptoDate(deliveryDate)}</p>
+                  </div>
+
+                  <div className="giftcard-back-art-to">
+                    <p>To, {toName.trim() || ''}</p>
+                    {message.trim() && (
+                      <p className="giftcard-back-art-msg">{message}</p>
+                    )}
+                  </div>
+
+                  <div className="giftcard-back-art-love">
+                    <p>Love, {fromName.trim() || ''}</p>
+                  </div>
+                </div>
+              </div>
+              <span className="giftcard-face-label">BACK</span>
+            </div>
+
+            {/* Front Card Second */}
             <div className="giftcard-stage">
               <div
                 className="giftcard-canvas giftcard-canvas--front"
@@ -102,57 +154,6 @@ export function ShopPage() {
                 />
               </div>
               <span className="giftcard-face-label">FRONT</span>
-            </div>
-
-            <div className="giftcard-stage">
-              <div
-                className="giftcard-canvas giftcard-canvas--back"
-                aria-label="Gift Card back live preview"
-              >
-                <svg
-                  className="giftcard-lotus-watermark"
-                  viewBox="0 0 220 220"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M110 34C128 34 140 50 140 66C158 60 178 72 180 92C182 108 171 122 158 126C169 138 168 160 152 172C138 182 120 177 110 166C100 177 82 182 68 172C52 160 51 138 62 126C49 122 38 108 40 92C42 72 62 60 80 66C80 50 92 34 110 34Z"
-                    stroke="#E8BFC7"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-
-                <div className="giftcard-back-top">
-                  <p>Value : {formatPrice(amount)}</p>
-                  <p>Issue date : {formatDisplayDate(deliveryDate)}</p>
-                </div>
-
-                <div className="giftcard-back-body">
-                  <p className="giftcard-back-to">
-                    To, {toName.trim() || 'Recipient'}
-                  </p>
-                  <p className="giftcard-back-message">
-                    {message.trim() ||
-                      'A thoughtful gift of handmade pieces, craft, and stories from Lotus Veda.'}
-                  </p>
-                </div>
-
-                <div className="giftcard-back-bottom">
-                  <div className="giftcard-back-terms">
-                    <p>Valid in India at Lotus Veda, Jaipur store.</p>
-                    <p>
-                      Valid for one year from the date sent to the recipient.
-                    </p>
-                    <p>Non-returnable · Redeemable in a single transaction.</p>
-                  </div>
-                  <p className="giftcard-back-from">
-                    Love, {fromName.trim() || 'You'}
-                  </p>
-                </div>
-              </div>
-              <span className="giftcard-face-label">BACK</span>
             </div>
           </div>
         </div>
@@ -233,7 +234,8 @@ export function ShopPage() {
 
               <div className="giftcard-terms">
                 <p className="giftcard-terms-lead">
-                  The Gift Card will be delivered to the recipient via email.
+                  The Gift Card will be delivered to the recipient via email and
+                  WhatsApp.
                 </p>
                 <p>Valid in India at Lotus Veda, Jaipur store.</p>
                 <p>
@@ -297,7 +299,7 @@ export function ShopPage() {
 
               <div className="giftcard-field">
                 <label htmlFor="gc-email" className="giftcard-field-label">
-                  RECIPIENT&apos;S EMAIL ADDRESS
+                  RECIPIENT&apos;S EMAIL ADDRESS *
                 </label>
                 <input
                   id="gc-email"
@@ -306,6 +308,21 @@ export function ShopPage() {
                   className="giftcard-underline-input"
                   value={recipientEmail}
                   onChange={(e) => setRecipientEmail(e.target.value)}
+                />
+              </div>
+
+              <div className="giftcard-field">
+                <label htmlFor="gc-whatsapp" className="giftcard-field-label">
+                  RECIPIENT&apos;S WHATSAPP NUMBER *
+                </label>
+                <input
+                  id="gc-whatsapp"
+                  type="tel"
+                  required
+                  placeholder="+91"
+                  className="giftcard-underline-input"
+                  value={recipientWhatsApp}
+                  onChange={(e) => setRecipientWhatsApp(e.target.value)}
                 />
               </div>
 
@@ -353,8 +370,9 @@ export function ShopPage() {
                 A Lotus Veda Gift Card of{' '}
                 <strong>{formatPrice(amount, true)}</strong> from{' '}
                 <strong>{fromName}</strong> to <strong>{toName}</strong> is
-                scheduled for email delivery to {recipientEmail} on{' '}
-                {formatDisplayDate(deliveryDate)}.
+                scheduled for delivery to {recipientEmail} and WhatsApp{' '}
+                {recipientWhatsApp} on {formatDisplayDate(deliveryDate)} (valid
+                upto {getValidUptoDate(deliveryDate)}).
               </p>
               <button
                 type="button"

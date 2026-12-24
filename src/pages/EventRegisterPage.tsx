@@ -6,23 +6,21 @@ import {
 } from 'react'
 import { getUpcomingEventBySlug } from '../data/events'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { useCurrency } from '../context/CurrencyContext'
-import { CurrencySwitcher } from '../components/CurrencySwitcher'
 
 const TOTAL_SEATS_PER_SESSION = 10
-const INITIAL_BOOKED: Record<string, number> = {
-  'Wednesday · 3:00 PM – 6:00 PM': 3,
-  'Saturday · 3:00 PM – 6:00 PM': 5,
-}
 
 function loadBookedCounts(slug: string): Record<string, number> {
   try {
-    const raw = window.localStorage.getItem(`lv_seats_${slug}`)
+    const raw = window.localStorage.getItem(`lv_seats_v2_${slug}`)
     if (raw) return JSON.parse(raw) as Record<string, number>
   } catch {
-    // fallback to defaults
+    // fallback to 0 booked
   }
-  return { ...INITIAL_BOOKED }
+  return {}
+}
+
+function formatInr(amount: number) {
+  return `₹ ${amount.toLocaleString('en-IN')} INR`
 }
 
 interface EventRegisterPageProps {
@@ -33,7 +31,6 @@ interface EventRegisterPageProps {
 export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) {
   const event = getUpcomingEventBySlug(slug)
   const pageRef = useScrollReveal<HTMLElement>()
-  const { formatPrice } = useCurrency()
 
   const [selectedSession, setSelectedSession] = useState(event.sessions[0])
   const [bookedBySession, setBookedBySession] = useState<Record<string, number>>(
@@ -74,7 +71,10 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
     }
     setBookedBySession(nextBooked)
     try {
-      window.localStorage.setItem(`lv_seats_${slug}`, JSON.stringify(nextBooked))
+      window.localStorage.setItem(
+        `lv_seats_v2_${slug}`,
+        JSON.stringify(nextBooked),
+      )
     } catch {
       // ignore storage errors
     }
@@ -112,35 +112,17 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
         {/* Right Column: Booking Controls & Workshop Details */}
         <div className="register-details-col" data-reveal>
           <header className="register-header">
-            <h1 className="register-title">{event.title}</h1>
+            <h1 className="register-title register-title--compact">
+              {event.title}
+            </h1>
 
             <div className="register-price-block">
-              <div className="amount-currency-row">
-                <p className="register-price">{formatPrice(totalAmount)}</p>
-                <CurrencySwitcher />
-              </div>
+              <p className="register-price">{formatInr(totalAmount)}</p>
               <p className="register-tax-note">{event.taxNote}</p>
             </div>
           </header>
 
-          {/* Live Seat Availability Indicator */}
-          <div className="register-availability" aria-live="polite">
-            <p className="register-availability-text">
-              {isSoldOut
-                ? 'SOLD OUT FOR THIS SESSION'
-                : `${availableSeats} OF ${TOTAL_SEATS_PER_SESSION} SEATS AVAILABLE`}
-            </p>
-            <div className="register-availability-bar" aria-hidden="true">
-              <div
-                className="register-availability-fill"
-                style={{
-                  width: `${(bookedCount / TOTAL_SEATS_PER_SESSION) * 100}%`,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* 3 Stacked Full-Width Sharp Controls (Matching Gift Card Button Style) */}
+          {/* 3 Stacked Full-Width Sharp Controls (Stops automatically after 10 seats) */}
           <div className="register-controls">
             <div className="register-select-wrap">
               <label htmlFor="session-select" className="sr-only">
@@ -163,7 +145,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                   )
                   return (
                     <option key={session} value={session}>
-                      {session} ({left} left)
+                      {left === 0 ? `${session} (Sold Out)` : session}
                     </option>
                   )
                 })}
@@ -186,7 +168,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
               </button>
               <span className="register-stepper-value">
                 {isSoldOut
-                  ? '0 SEATS'
+                  ? 'SOLD OUT'
                   : `${seats} ${seats === 1 ? 'SEAT' : 'SEATS'}`}
               </span>
               <button
@@ -211,7 +193,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                 disabled={isSoldOut}
                 onClick={() => setShowForm(true)}
               >
-                {isSoldOut ? 'SOLD OUT' : 'REGISTER NOW'}
+                {isSoldOut ? 'BOOKING CLOSED (10/10 BOOKED)' : 'REGISTER NOW'}
               </button>
             )}
           </div>
@@ -280,7 +262,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
 
               <div className="register-form-actions">
                 <button type="submit" className="giftcard-add-btn">
-                  ADD · {formatPrice(totalAmount)}
+                  ADD · {formatInr(totalAmount)}
                 </button>
                 <button
                   type="button"
@@ -324,12 +306,8 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             </div>
           )}
 
-          {/* Structured Session Metadata */}
+          {/* Structured Metadata (Session removed per client feedback) */}
           <dl className="register-meta-list">
-            <div className="register-meta-row">
-              <dt>Session:</dt>
-              <dd>{selectedSession}</dd>
-            </div>
             <div className="register-meta-row">
               <dt>Duration:</dt>
               <dd>{event.duration}</dd>
@@ -344,7 +322,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             </div>
           </dl>
 
-          {/* Editorial Description Paragraphs */}
+          {/* Revised Editorial Description Paragraphs (exact Readymag copy) */}
           <div className="register-description">
             {event.description.map((para) => (
               <p key={para}>{para}</p>
