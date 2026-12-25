@@ -1,5 +1,7 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { useCart } from '../context/CartContext'
+import { fetchServicePackages } from '../lib/db'
 
 interface ServicePackage {
   id: string
@@ -62,24 +64,36 @@ const SERVICE_PACKAGES: ServicePackage[] = [
   },
 ]
 
-interface CartItem {
-  pkg: ServicePackage
-  quantity: number
+interface ServicePackagesPageProps {
+  onNavigate: (path: string) => void
 }
 
-export function ServicePackagesPage() {
+export function ServicePackagesPage({ onNavigate }: ServicePackagesPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
-  const [cart, setCart] = useState<CartItem[]>([])
-  const [checkoutStep, setCheckoutStep] = useState<
-    'cart' | 'details' | 'confirmed'
-  >('cart')
-  const [guestName, setGuestName] = useState('')
-  const [guestEmail, setGuestEmail] = useState('')
-  const [guestWhatsApp, setGuestWhatsApp] = useState('')
-  const [handoverMode, setHandoverMode] = useState('Drop off at Jaipur store')
-  const [garmentNote, setGarmentNote] = useState('')
-  const [orderRef, setOrderRef] = useState('')
+  const { addItem } = useCart()
+  const [packages, setPackages] = useState<ServicePackage[]>(SERVICE_PACKAGES)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchServicePackages().then((rows) => {
+      if (!rows) return
+      setPackages(
+        rows
+          .filter((r) => r.is_active)
+          .map((r) => ({
+            id: r.slug,
+            number: r.display_number,
+            name: r.name,
+            subtitle: r.subtitle,
+            priceLabel: r.price_label,
+            unitPriceInr: r.unit_price_inr,
+            description: r.description,
+            bullets: r.bullets,
+            closingLines: r.closing_lines,
+          })),
+      )
+    })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 360)
@@ -88,60 +102,16 @@ export function ServicePackagesPage() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const getQty = (id: string) =>
-    cart.find((item) => item.pkg.id === id)?.quantity ?? 0
-
-  const addToCart = (pkg: ServicePackage) => {
-    setCheckoutStep('cart')
-    setCart((prev) => {
-      const existing = prev.find((item) => item.pkg.id === pkg.id)
-      if (existing) {
-        return prev.map((item) =>
-          item.pkg.id === pkg.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item,
-        )
-      }
-      return [...prev, { pkg, quantity: 1 }]
+  const handleBookNow = (pkg: ServicePackage) => {
+    addItem({
+      id: pkg.id,
+      number: pkg.number,
+      name: pkg.name,
+      subtitle: pkg.subtitle,
+      priceLabel: pkg.priceLabel,
+      unitPriceInr: pkg.unitPriceInr,
     })
-  }
-
-  const updateQty = (id: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.pkg.id === id
-            ? { ...item, quantity: item.quantity + delta }
-            : item,
-        )
-        .filter((item) => item.quantity > 0),
-    )
-  }
-
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
-  const estimatedTotal = cart.reduce(
-    (sum, item) => sum + (item.pkg.unitPriceInr ?? 0) * item.quantity,
-    0,
-  )
-  const hasAssessmentItem = cart.some((item) => item.pkg.unitPriceInr === null)
-  const hasOnwardsItem = cart.some((item) => item.pkg.id === 'restore')
-
-  const handleCheckoutSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const code = `LV-GCARE-${Math.floor(100000 + Math.random() * 900000)}`
-    setOrderRef(code)
-    setCheckoutStep('confirmed')
-  }
-
-  const handleReset = () => {
-    setCart([])
-    setCheckoutStep('cart')
-    setGuestName('')
-    setGuestEmail('')
-    setGuestWhatsApp('')
-    setHandoverMode('Drop off at Jaipur store')
-    setGarmentNote('')
-    setOrderRef('')
+    onNavigate('/cart')
   }
 
   return (
@@ -174,292 +144,58 @@ export function ServicePackagesPage() {
         </p>
       </section>
 
-      {/* Section 3: Shop Grid — Left Packages List + Right Cart Panel */}
+      {/* Section 3: Clean Single-Column Garment Care Packages (No inline cart box) */}
       <section
-        className="packages-shop-section"
+        className="packages-single-section"
         aria-label="Garment care packages"
       >
         <div className="packages-list-col">
-          {SERVICE_PACKAGES.map((pkg, index) => {
-            const qty = getQty(pkg.id)
-            return (
-              <article
-                key={pkg.id}
-                className="package-card"
-                data-reveal
-                style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
-              >
-                <div className="package-card-head">
-                  <div>
-                    <h2 className="package-card-title">
-                      {pkg.number} {pkg.name}
-                    </h2>
-                    <p className="package-card-sub">
-                      {pkg.subtitle} | {pkg.priceLabel}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="package-card-desc">{pkg.description}</p>
-
-                {pkg.bullets.length > 0 && (
-                  <ul className="garment-care-bullets">
-                    {pkg.bullets.map((bullet) => (
-                      <li key={bullet}>* {bullet}</li>
-                    ))}
-                  </ul>
-                )}
-
-                {pkg.closingLines.map((line) => (
-                  <p key={line} className="package-card-desc">
-                    {line}
+          {packages.map((pkg, index) => (
+            <article
+              key={pkg.id}
+              className="package-card"
+              data-reveal
+              style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
+            >
+              <div className="package-card-head">
+                <div>
+                  <h2 className="package-card-title">
+                    {pkg.number} {pkg.name}
+                  </h2>
+                  <p className="package-card-sub">
+                    {pkg.subtitle} | {pkg.priceLabel}
                   </p>
-                ))}
-
-                <div className="package-card-actions">
-                  {qty === 0 ? (
-                    <button
-                      type="button"
-                      className="package-add-btn"
-                      onClick={() => addToCart(pkg)}
-                    >
-                      ADD TO CART
-                    </button>
-                  ) : (
-                    <div className="package-qty-control">
-                      <button
-                        type="button"
-                        className="package-qty-btn"
-                        aria-label={`Remove one ${pkg.name}`}
-                        onClick={() => updateQty(pkg.id, -1)}
-                      >
-                        −
-                      </button>
-                      <span className="package-qty-count">
-                        {qty} {qty === 1 ? 'GARMENT' : 'GARMENTS'} IN CART
-                      </span>
-                      <button
-                        type="button"
-                        className="package-qty-btn"
-                        aria-label={`Add one more ${pkg.name}`}
-                        onClick={() => updateQty(pkg.id, 1)}
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
                 </div>
-              </article>
-            )
-          })}
-        </div>
-
-        {/* Sticky Cart Summary / Checkout Column */}
-        <aside className="packages-cart-col" aria-label="Service cart">
-          <div className="packages-cart-box" data-reveal>
-            <div className="packages-cart-header">
-              <h2 className="packages-cart-title">YOUR CART</h2>
-              <span className="packages-cart-count">
-                {totalItems} {totalItems === 1 ? 'ITEM' : 'ITEMS'}
-              </span>
-            </div>
-
-            {checkoutStep === 'confirmed' ? (
-              <div className="giftcard-confirmation" role="status">
-                <p className="giftcard-confirmation-title">
-                  BOOKING RECEIVED · {orderRef}
-                </p>
-                <p className="giftcard-confirmation-text">
-                  Thank you, <strong>{guestName}</strong>. Your garment care
-                  request ({totalItems}{' '}
-                  {totalItems === 1 ? 'garment' : 'garments'}) has been noted.
-                  Our Jaipur store team will reach out on{' '}
-                  <strong>{guestWhatsApp}</strong> / {guestEmail} to coordinate
-                  your {handoverMode.toLowerCase()}.
-                </p>
-                <button
-                  type="button"
-                  className="giftcard-add-btn"
-                  onClick={handleReset}
-                >
-                  BOOK ANOTHER SERVICE
-                </button>
               </div>
-            ) : cart.length === 0 ? (
-              <p className="packages-cart-empty">
-                Select one or more garment care services to add them to your
-                cart.
-              </p>
-            ) : checkoutStep === 'cart' ? (
-              <>
-                <ul className="packages-cart-items">
-                  {cart.map(({ pkg, quantity }) => (
-                    <li key={pkg.id} className="packages-cart-item">
-                      <div className="packages-cart-item-info">
-                        <span className="packages-cart-item-name">
-                          {pkg.number} {pkg.name}
-                        </span>
-                        <span className="packages-cart-item-price">
-                          {pkg.unitPriceInr !== null
-                            ? `₹${(pkg.unitPriceInr * quantity).toLocaleString('en-IN')}${pkg.id === 'restore' ? ' onwards' : ''}`
-                            : 'Price on assessment'}
-                        </span>
-                      </div>
-                      <div className="packages-cart-item-controls">
-                        <button
-                          type="button"
-                          className="packages-cart-mini-btn"
-                          aria-label={`Decrease ${pkg.name}`}
-                          onClick={() => updateQty(pkg.id, -1)}
-                        >
-                          −
-                        </button>
-                        <span className="packages-cart-mini-qty">
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          className="packages-cart-mini-btn"
-                          aria-label={`Increase ${pkg.name}`}
-                          onClick={() => updateQty(pkg.id, 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </li>
+
+              <p className="package-card-desc">{pkg.description}</p>
+
+              {pkg.bullets.length > 0 && (
+                <ul className="garment-care-bullets">
+                  {pkg.bullets.map((bullet) => (
+                    <li key={bullet}>* {bullet}</li>
                   ))}
                 </ul>
+              )}
 
-                <div className="packages-cart-total-row">
-                  <span>ESTIMATED TOTAL</span>
-                  <span>
-                    {estimatedTotal > 0
-                      ? `₹${estimatedTotal.toLocaleString('en-IN')}${hasOnwardsItem || hasAssessmentItem ? '+' : ''}`
-                      : 'On assessment'}
-                  </span>
-                </div>
+              {pkg.closingLines.map((line) => (
+                <p key={line} className="package-card-desc">
+                  {line}
+                </p>
+              ))}
 
-                {hasAssessmentItem && (
-                  <p className="packages-cart-note">
-                    Final repair quote will be shared after our team assesses
-                    the garment.
-                  </p>
-                )}
-
+              <div className="package-card-actions">
                 <button
                   type="button"
-                  className="giftcard-add-btn"
-                  onClick={() => setCheckoutStep('details')}
+                  className="package-add-btn"
+                  onClick={() => handleBookNow(pkg)}
                 >
-                  PROCEED TO BOOK
+                  BOOK NOW
                 </button>
-              </>
-            ) : (
-              <form
-                className="giftcard-form"
-                onSubmit={handleCheckoutSubmit}
-              >
-                <div className="giftcard-step-top">
-                  <button
-                    type="button"
-                    className="giftcard-back-step-btn"
-                    onClick={() => setCheckoutStep('cart')}
-                  >
-                    EDIT CART ({totalItems})
-                  </button>
-                </div>
-
-                <div className="giftcard-field">
-                  <label htmlFor="pkg-name" className="giftcard-field-label">
-                    FULL NAME *
-                  </label>
-                  <input
-                    id="pkg-name"
-                    type="text"
-                    required
-                    className="giftcard-underline-input"
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                  />
-                </div>
-
-                <div className="giftcard-field">
-                  <label htmlFor="pkg-email" className="giftcard-field-label">
-                    EMAIL ADDRESS *
-                  </label>
-                  <input
-                    id="pkg-email"
-                    type="email"
-                    required
-                    className="giftcard-underline-input"
-                    value={guestEmail}
-                    onChange={(e) => setGuestEmail(e.target.value)}
-                  />
-                </div>
-
-                <div className="giftcard-field">
-                  <label
-                    htmlFor="pkg-whatsapp"
-                    className="giftcard-field-label"
-                  >
-                    WHATSAPP NUMBER *
-                  </label>
-                  <input
-                    id="pkg-whatsapp"
-                    type="tel"
-                    required
-                    placeholder="+91"
-                    className="giftcard-underline-input"
-                    value={guestWhatsApp}
-                    onChange={(e) => setGuestWhatsApp(e.target.value)}
-                  />
-                </div>
-
-                <div className="giftcard-field">
-                  <label
-                    htmlFor="pkg-handover"
-                    className="giftcard-field-label"
-                  >
-                    GARMENT HANDOVER *
-                  </label>
-                  <select
-                    id="pkg-handover"
-                    className="giftcard-underline-input"
-                    value={handoverMode}
-                    onChange={(e) => setHandoverMode(e.target.value)}
-                  >
-                    <option value="Drop off at Jaipur store">
-                      Drop off at Jaipur store
-                    </option>
-                    <option value="Arrange a pick-up (Jaipur)">
-                      Arrange a pick-up (Jaipur)
-                    </option>
-                    <option value="Courier to Jaipur store">
-                      Courier to Jaipur store
-                    </option>
-                  </select>
-                </div>
-
-                <div className="giftcard-field">
-                  <label htmlFor="pkg-note" className="giftcard-field-label">
-                    GARMENT DETAILS / NOTE (OPTIONAL)
-                  </label>
-                  <textarea
-                    id="pkg-note"
-                    rows={2}
-                    className="giftcard-underline-textarea"
-                    value={garmentNote}
-                    onChange={(e) => setGarmentNote(e.target.value)}
-                  />
-                </div>
-
-                <button type="submit" className="giftcard-add-btn">
-                  CONFIRM SERVICE BOOKING
-                </button>
-              </form>
-            )}
-          </div>
-        </aside>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <button

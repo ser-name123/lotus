@@ -1,0 +1,1039 @@
+/* =========================================
+   Lotus Veda Studio Admin — Monochrome Editorial UI
+   Matches website design tokens (#FFFFFF / #000000 / Inter / 1px hairlines)
+   ========================================= */
+
+.lv-admin-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  background-color: #ffffff;
+  color: #000000;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Sidebar */
+.lv-admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  border-right: 1px solid rgba(151, 151, 151, 0.45);
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 22px;
+  overflow-y: auto;
+  z-index: 40;
+}
+
+.lv-admin-sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-brand-link {
+  display: inline-block;
+  width: 92px;
+}
+
+.lv-admin-logo {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.lv-admin-eyebrow {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: #000000;
+}
+
+.lv-admin-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 0;
+}
+
+.lv-admin-nav-heading {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(0, 0, 0, 0.55);
+  margin-bottom: 10px;
+}
+
+.lv-admin-nav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lv-admin-nav-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 7px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  letter-spacing: 0.04em;
+  color: #000000;
+  text-align: left;
+  cursor: pointer;
+  transition: font-weight 0.15s ease;
+}
+
+.lv-admin-nav-btn:hover,
+.lv-admin-nav-btn.is-active {
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+}
+
+.lv-admin-nav-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+
+.lv-admin-sidebar-bottom {
+  padding-top: 18px;
+  border-top: 1px solid rgba(151, 151, 151, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Top Bar */
+.lv-admin-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lv-admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+  padding: 20px clamp(20px, 3vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.lv-admin-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lv-admin-mobile-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid #000000;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.lv-admin-title {
+  font-size: clamp(18px, 1.4vw, 23px);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: #000000;
+}
+
+.lv-admin-subtitle {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.68);
+}
+
+.lv-admin-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lv-admin-mode-pill {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  padding: 5px 10px;
+  border: 1px solid rgba(151, 151, 151, 0.55);
+}
+
+/* Content Area */
+.lv-admin-content {
+  padding: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 44px) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* KPI Grid */
+.lv-admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(151, 151, 151, 0.45);
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-kpi-cell {
+  padding: 22px 20px;
+  border-right: 1px solid rgba(151, 151, 151, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lv-admin-kpi-cell:last-child {
+  border-right: none;
+}
+
+.lv-admin-kpi-label {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.lv-admin-kpi-value {
+  font-size: clamp(26px, 2.2vw, 34px);
+  font-weight: 200;
+  font-variation-settings: 'wght' 200;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.lv-admin-kpi-meta {
+  font-size: 11.5px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+/* Split Panels */
+.lv-admin-split-grid,
+.lv-admin-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.lv-admin-panel {
+  border: 1px solid rgba(151, 151, 151, 0.45);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lv-admin-panel--spaced {
+  margin-bottom: 4px;
+}
+
+.lv-admin-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.35);
+}
+
+.lv-admin-panel-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.lv-admin-inventory-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.lv-admin-inventory-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.3);
+  font-size: 12.5px;
+  font-weight: 300;
+}
+
+.lv-admin-inventory-list li:last-child {
+  border-bottom: none;
+}
+
+.lv-admin-inventory-list strong {
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* Tabs */
+.lv-admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+  padding-bottom: 10px;
+}
+
+.lv-admin-tab {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: #000000;
+  cursor: pointer;
+}
+
+.lv-admin-tab:hover,
+.lv-admin-tab.is-active {
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+}
+
+/* Tables */
+.lv-admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-weight: 300;
+}
+
+.lv-admin-table th {
+  text-align: left;
+  padding: 12px 14px 12px 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+  white-space: nowrap;
+}
+
+.lv-admin-table td {
+  padding: 14px 14px 14px 0;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.3);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.lv-admin-table strong {
+  font-weight: 500;
+}
+
+.lv-admin-cell-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.62);
+  margin-top: 2px;
+}
+
+.lv-admin-status {
+  display: inline-block;
+  border: 1px solid #000000;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Media / Catalog Rows */
+.lv-admin-card-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-media-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-row-thumb {
+  width: 84px;
+  height: 104px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: #f3f1ee;
+}
+
+.lv-admin-row-num {
+  font-size: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+
+.lv-admin-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lv-admin-row-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lv-admin-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.lv-admin-row-meta {
+  font-size: 12.5px;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.lv-admin-row-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Artwork Strip (Gift Cards) */
+.lv-admin-artwork-strip {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+  padding-top: 8px;
+}
+
+.lv-admin-artwork-card {
+  border: 1px solid rgba(151, 151, 151, 0.45);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lv-admin-artwork-img {
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  display: block;
+}
+
+/* 12 Services Directory Grid */
+.lv-admin-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(151, 151, 151, 0.45);
+  border-left: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-service-cell {
+  padding: 20px;
+  border-right: 1px solid rgba(151, 151, 151, 0.45);
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* People & About Grids */
+.lv-admin-people-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lv-admin-person-card {
+  border: 1px solid rgba(151, 151, 151, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+
+.lv-admin-person-photo {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 125%;
+  overflow: hidden;
+  background-color: #f3f1ee;
+}
+
+.lv-admin-person-photo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lv-admin-person-meta {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.lv-admin-person-meta .lv-admin-login-options {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.lv-admin-person-name {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.lv-admin-about-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lv-admin-about-card {
+  border: 1px solid rgba(151, 151, 151, 0.4);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lv-admin-about-photo {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 115%;
+  overflow: hidden;
+  background-color: #f3f1ee;
+}
+
+.lv-admin-about-photo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lv-admin-about-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Buttons & Forms */
+.lv-admin-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  height: 38px;
+  padding: 0 18px;
+  background-color: #ffffff;
+  border: 1px solid #000000;
+  color: #000000;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.lv-admin-btn:hover,
+.lv-admin-btn--solid {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.lv-admin-btn--solid:hover {
+  opacity: 0.86;
+}
+
+.lv-admin-text-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #000000;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.lv-admin-text-btn:hover {
+  background-color: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.lv-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lv-admin-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.lv-admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lv-admin-label {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.lv-admin-input {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.55);
+  padding: 7px 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 300;
+  color: #000000;
+}
+
+.lv-admin-input:focus {
+  outline: none;
+  border-bottom-color: #000000;
+}
+
+.lv-admin-upload-box {
+  border: 1px dashed rgba(0, 0, 0, 0.35);
+  padding: 26px 16px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+/* Slide-over Editor Drawer */
+.lv-admin-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lv-admin-drawer {
+  width: min(460px, 100vw);
+  height: 100%;
+  background-color: #ffffff;
+  border-left: 1px solid #000000;
+  padding: 28px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lv-admin-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-drawer-context {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* Login Screen Preview */
+.lv-admin-login-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.lv-admin-login-card {
+  width: min(420px, 100%);
+  border: 1px solid #000000;
+  padding: clamp(28px, 4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lv-admin-login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-login-logo {
+  width: 88px;
+  height: auto;
+  display: block;
+}
+
+.lv-admin-login-title {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+
+.lv-admin-login-sub {
+  font-size: 12.5px;
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+.lv-admin-login-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(151, 151, 151, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lv-admin-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lv-admin-login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lv-admin-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lv-admin-checkbox-label input {
+  accent-color: #000000;
+  width: 13px;
+  height: 13px;
+}
+
+.lv-admin-check-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* Topbar Admin Profile Chip & Profile Management */
+.lv-admin-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid rgba(151, 151, 151, 0.45);
+  padding: 5px 12px 5px 6px;
+  cursor: pointer;
+  color: #000000;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 0.16s ease;
+}
+
+.lv-admin-profile-chip:hover,
+.lv-admin-profile-chip.is-active {
+  border-color: #000000;
+}
+
+.lv-admin-avatar {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.lv-admin-avatar--lg {
+  width: 64px;
+  height: 64px;
+}
+
+.lv-admin-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lv-admin-profile-chip-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.lv-admin-profile-chip-text strong {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.lv-admin-profile-chip-text span {
+  font-size: 9.5px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.lv-admin-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.35);
+}
+
+.lv-admin-profile-header-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.lv-admin-toast {
+  border: 1px solid #000000;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.lv-admin-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+}
+
+.lv-admin-section-bar .lv-admin-tabs {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.lv-admin-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lv-admin-error-box {
+  border: 1px solid #000000;
+  background-color: #f7f7f7;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #000000;
+}
+
+/* Responsive Admin */
+.lv-admin-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.8);
+  z-index: 35;
+}
+
+@media (max-width: 1120px) {
+  .lv-admin-people-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lv-admin-about-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lv-admin-split-grid,
+  .lv-admin-settings-grid,
+  .lv-admin-artwork-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .lv-admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .lv-admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform 0.24s ease;
+  }
+
+  .lv-admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .lv-admin-mobile-toggle {
+    display: inline-block;
+  }
+
+  .lv-admin-mode-pill,
+  .lv-admin-profile-chip-text {
+    display: none;
+  }
+
+  .lv-admin-profile-chip {
+    padding: 4px;
+  }
+
+  .lv-admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lv-admin-kpi-cell:nth-child(2n) {
+    border-right: none;
+  }
+
+  .lv-admin-kpi-cell:nth-child(-n + 2) {
+    border-bottom: 1px solid rgba(151, 151, 151, 0.45);
+  }
+
+  .lv-admin-services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lv-admin-people-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lv-admin-about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lv-admin-field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .lv-admin-media-row {
+    flex-wrap: wrap;
+  }
+}

@@ -5,7 +5,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { UPCOMING_EVENTS } from '../data/events'
+import { UPCOMING_EVENTS, type UpcomingEventItem } from '../data/events'
+import { fetchEvents } from '../lib/db'
 
 interface ShopEventsPageProps {
   onNavigate: (path: string) => void
@@ -13,7 +14,37 @@ interface ShopEventsPageProps {
 
 export function ShopEventsPage({ onNavigate }: ShopEventsPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [upcomingEvents, setUpcomingEvents] =
+    useState<UpcomingEventItem[]>(UPCOMING_EVENTS)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchEvents().then((rows) => {
+      if (!rows) return
+      const active = rows
+        .filter((r) => r.status === 'upcoming')
+        .map((r) => ({
+          id: r.id,
+          slug: r.slug,
+          image: r.image_url,
+          imageAlt: r.image_alt || r.title,
+          cardTitle: r.card_title,
+          title: r.title,
+          priceInr: r.price_inr,
+          taxNote: r.tax_note,
+          bullets: r.bullets,
+          dateRange: r.date_range,
+          timeRange: r.time_range,
+          sessions: r.sessions,
+          duration: r.duration,
+          venue: r.venue,
+          whatToBring: r.what_to_bring,
+          cta: r.cta_label,
+          description: r.description,
+        }))
+      if (active.length > 0) setUpcomingEvents(active)
+    })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 360)
@@ -71,7 +102,7 @@ export function ShopEventsPage({ onNavigate }: ShopEventsPageProps) {
         className="events-upcoming-section events-upcoming-section--shop"
         aria-label="Active events"
       >
-        {UPCOMING_EVENTS.map((event) => (
+        {upcomingEvents.map((event) => (
           <article key={event.id} className="event-upcoming-row">
             <div className="event-upcoming-photo" data-reveal="curtain">
               <img

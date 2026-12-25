@@ -4,8 +4,14 @@ import {
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
 } from 'react'
-import { getUpcomingEventBySlug } from '../data/events'
+import { getUpcomingEventBySlug, type UpcomingEventItem } from '../data/events'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
+import {
+  createEventRegistration,
+  fetchEventBookedSeats,
+  fetchEvents,
+} from '../lib/db'
 
 const TOTAL_SEATS_PER_SESSION = 10
 
@@ -29,7 +35,12 @@ interface EventRegisterPageProps {
 }
 
 export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) {
-  const event = getUpcomingEventBySlug(slug)
+  const [event, setEvent] = useState<UpcomingEventItem>(() =>
+    getUpcomingEventBySlug(slug),
+  )
+  const [maxSeatsPerSession, setMaxSeatsPerSession] = useState(
+    TOTAL_SEATS_PER_SESSION,
+  )
   const pageRef = useScrollReveal<HTMLElement>()
 
   const [selectedSession, setSelectedSession] = useState(event.sessions[0])
@@ -44,12 +55,56 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
   const [garmentNote, setGarmentNote] = useState('')
   const [submittedRef, setSubmittedRef] = useState<string | null>(null)
   const [lastBookedSeats, setLastBookedSeats] = useState(1)
+  const [paymentId, setPaymentId] = useState<string | null>(null)
+  const [paymentError, setPaymentError] = useState('')
+  const [isPaying, setIsPaying] = useState(false)
+
+  useEffect(() => {
+    fetchEvents().then((rows) => {
+      if (!rows) return
+      const match = rows.find((r) => r.slug === slug)
+      if (!match) return
+      const fallback = getUpcomingEventBySlug(slug)
+      const sessions =
+        match.sessions.length > 0 ? match.sessions : fallback.sessions
+      setEvent({
+        id: match.id,
+        slug: match.slug,
+        image: match.image_url || fallback.image,
+        imageAlt: match.image_alt || match.title,
+        cardTitle: match.card_title,
+        title: match.title,
+        priceInr: match.price_inr,
+        taxNote: match.tax_note || fallback.taxNote,
+        bullets: match.bullets.length > 0 ? match.bullets : fallback.bullets,
+        dateRange: match.date_range,
+        timeRange: match.time_range,
+        sessions,
+        duration: match.duration || fallback.duration,
+        venue: match.venue || fallback.venue,
+        whatToBring: match.what_to_bring || fallback.whatToBring,
+        cta: match.cta_label || fallback.cta,
+        description:
+          match.description.length > 0
+            ? match.description
+            : fallback.description,
+      })
+      setMaxSeatsPerSession(match.max_seats || TOTAL_SEATS_PER_SESSION)
+      setSelectedSession(sessions[0])
+    })
+  }, [slug])
 
   const bookedCount = bookedBySession[selectedSession] ?? 0
-  const availableSeats = Math.max(0, TOTAL_SEATS_PER_SESSION - bookedCount)
+  const availableSeats = Math.max(0, maxSeatsPerSession - bookedCount)
   const maxSelectable = Math.min(6, availableSeats)
   const isSoldOut = availableSeats === 0
   const totalAmount = event.priceInr * seats
+
+  useEffect(() => {
+    fetchEventBookedSeats(slug).then((dbSeats) => {
+      if (dbSeats) setBookedBySession(dbSeats)
+    })
+  }, [slug])
 
   useEffect(() => {
     if (availableSeats > 0 && seats > maxSelectable) {
@@ -62,9 +117,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
     onNavigate('/events')
   }
 
-  const handleConfirm = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (isSoldOut || seats > availableSeats) return
+  const finalizeBooking = (rzpPaymentId?: string) => {
     const nextBooked = {
       ...bookedBySession,
       [selectedSession]: bookedCount + seats,
@@ -78,10 +131,58 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
     } catch {
       // ignore storage errors
     }
+    createEventRegistration({
+      event_slug: slug,
+      session_label: selectedSession,
+      seats,
+      guest_name: attendeeName,
+      guest_email: attendeeEmail,
+      guest_phone: attendeePhone,
+      amount_inr: totalAmount,
+      payment_reference: rzpPaymentId || '',
+    }).catch(() => {})
     setLastBookedSeats(seats)
+    setPaymentId(rzpPaymentId ?? null)
     const code = `LV-${Math.floor(100000 + Math.random() * 900000)}`
     setSubmittedRef(code)
     setSeats(1)
+  }
+
+  const handleConfirm = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (isSoldOut || seats > availableSeats || isPaying) return
+    setPaymentError('')
+
+    if (isRazorpayEnabledFor('events') && totalAmount > 0) {
+      setIsPaying(true)
+      try {
+        const result = await openRazorpayCheckout({
+          amountInr: totalAmount,
+          description: `${event.title} (${seats} ${seats === 1 ? 'seat' : 'seats'})`,
+          receipt: `evt_${slug.slice(0, 18)}_${Date.now()}`,
+          prefill: {
+            name: attendeeName,
+            email: attendeeEmail,
+            contact: attendeePhone,
+          },
+          notes: {
+            type: 'event_ticket',
+            event_slug: slug,
+            session: selectedSession,
+            seats: String(seats),
+          },
+        })
+        finalizeBooking(result.paymentId)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Payment failed'
+        if (msg !== 'PAYMENT_CANCELLED') setPaymentError(msg)
+      } finally {
+        setIsPaying(false)
+      }
+      return
+    }
+
+    finalizeBooking()
   }
 
   return (
@@ -260,9 +361,21 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                 />
               </div>
 
+              {paymentError && (
+                <p className="register-tax-note" role="alert">
+                  {paymentError}
+                </p>
+              )}
+
               <div className="register-form-actions">
-                <button type="submit" className="giftcard-add-btn">
-                  ADD · {formatInr(totalAmount)}
+                <button
+                  type="submit"
+                  className="giftcard-add-btn"
+                  disabled={isPaying}
+                >
+                  {isPaying
+                    ? 'OPENING RAZORPAY...'
+                    : `${isRazorpayEnabledFor('events') ? 'PAY' : 'ADD'} · ${formatInr(totalAmount)}`}
                 </button>
                 <button
                   type="button"
@@ -280,6 +393,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             <div className="register-confirmation" role="status">
               <p className="register-confirmation-title">
                 SEAT RESERVED · {submittedRef}
+                {paymentId ? ` · ${paymentId}` : ''}
               </p>
               <p className="register-confirmation-text">
                 Thank you, {attendeeName}. We have reserved {lastBookedSeats}{' '}

@@ -1,9 +1,33 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { fetchAboutGallery, type DbAboutPhoto } from '../lib/db'
 
 export function AboutPage() {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [dbPhotos, setDbPhotos] = useState<DbAboutPhoto[]>([])
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchAboutGallery().then((rows) => {
+      if (rows) setDbPhotos(rows.filter((r) => r.is_visible))
+    })
+  }, [])
+
+  const getPhotoSrc = (indexOneBased: number) => {
+    const match = dbPhotos[indexOneBased - 1]
+    if (match?.image_url) return match.image_url
+    return `/assets/about/journal-${String(indexOneBased).padStart(2, '0')}.jpg`
+  }
+
+  const getCaption = (indexOneBased: number) => {
+    const match = dbPhotos[indexOneBased - 1]
+    return {
+      top: match?.caption_top || '',
+      body: match?.caption_body || '',
+    }
+  }
+
+  const extraPhotos = dbPhotos.length > 38 ? dbPhotos.slice(38) : []
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 400)
@@ -62,19 +86,27 @@ export function AboutPage() {
               data-reveal
             >
               <img
-                src="/assets/about/journal-01.jpg"
+                src={getPhotoSrc(1)}
                 alt="Lotus Veda journal moment 1"
                 className="journal-img"
                 loading="eager"
               />
               <figcaption className="journal-caption journal-caption--mid">
-                <p>02.01.26</p>
-                <p className="journal-caption-gap">
-                  Work on yourself.
-                  <br />
-                  Be a little better than yesterday.
-                </p>
-                <p className="journal-caption-gap">Bhuj</p>
+                <p>{getCaption(1).top || '02.01.26'}</p>
+                {getCaption(1).body ? (
+                  <p className="journal-caption-gap" style={{ whiteSpace: 'pre-line' }}>
+                    {getCaption(1).body}
+                  </p>
+                ) : (
+                  <>
+                    <p className="journal-caption-gap">
+                      Work on yourself.
+                      <br />
+                      Be a little better than yesterday.
+                    </p>
+                    <p className="journal-caption-gap">Bhuj</p>
+                  </>
+                )}
               </figcaption>
             </figure>
 
@@ -83,7 +115,7 @@ export function AboutPage() {
               data-reveal
             >
               <img
-                src="/assets/about/journal-04.jpg"
+                src={getPhotoSrc(4)}
                 alt="Lotus Veda journal moment 4"
                 className="journal-img"
                 loading="lazy"
@@ -97,15 +129,21 @@ export function AboutPage() {
               data-reveal
             >
               <img
-                src="/assets/about/journal-02.jpg"
+                src={getPhotoSrc(2)}
                 alt="Lotus Veda journal moment 2"
                 className="journal-img"
                 loading="eager"
               />
               <figcaption className="journal-caption journal-caption--bottom">
-                <p>02.01.26</p>
-                <p>Coexist and freedom</p>
-                <p className="journal-caption-gap">Bhuj</p>
+                <p>{getCaption(2).top || '02.01.26'}</p>
+                {getCaption(2).body ? (
+                  <p style={{ whiteSpace: 'pre-line' }}>{getCaption(2).body}</p>
+                ) : (
+                  <>
+                    <p>Coexist and freedom</p>
+                    <p className="journal-caption-gap">Bhuj</p>
+                  </>
+                )}
               </figcaption>
             </figure>
 
@@ -430,13 +468,33 @@ export function AboutPage() {
           </figure>
           <figure className="journal-tile journal-tile--b11-2" data-reveal>
             <img
-              src="/assets/about/journal-38.jpg"
+              src={getPhotoSrc(38)}
               alt="Lotus Veda journal moment 38"
               className="journal-img"
               loading="lazy"
             />
           </figure>
         </div>
+
+        {/* Dynamically added photos beyond #38 from Admin */}
+        {extraPhotos.length > 0 && (
+          <div className="journal-row-4">
+            {extraPhotos.map((photo) => (
+              <figure
+                key={photo.id}
+                className="journal-tile journal-tile--portrait"
+                data-reveal
+              >
+                <img
+                  src={photo.image_url}
+                  alt={photo.caption_top || 'Lotus Veda journal moment'}
+                  className="journal-img"
+                  loading="lazy"
+                />
+              </figure>
+            ))}
+          </div>
+        )}
       </section>
 
       <button

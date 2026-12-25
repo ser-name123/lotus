@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CurrencyProvider } from './context/CurrencyContext'
+import { CartProvider } from './context/CartContext'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
@@ -10,6 +11,7 @@ import { EventRegisterPage } from './pages/EventRegisterPage'
 import { EventExperiencePage } from './pages/EventExperiencePage'
 import { ShopPage } from './pages/ShopPage'
 import { ServicePackagesPage } from './pages/ServicePackagesPage'
+import { CartPage } from './pages/CartPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { PeoplePage } from './pages/PeoplePage'
 import { AboutPage } from './pages/AboutPage'
@@ -17,6 +19,8 @@ import { DaydreamingPage } from './pages/DaydreamingPage'
 import { ConversationArticlePage } from './pages/ConversationArticlePage'
 import { InStoreServicesPage } from './pages/InStoreServicesPage'
 import { ConnectPage } from './pages/ConnectPage'
+import { AdminApp } from './admin/AdminApp'
+import { hydrateRazorpayFromDb } from './lib/db'
 
 function normalizePath(pathname: string) {
   const cleaned = pathname.replace(/\/+$/, '') || '/'
@@ -56,6 +60,7 @@ function App() {
     window.addEventListener('popstate', handlePopState)
     document.addEventListener('contextmenu', handleContextMenu)
     document.addEventListener('dragstart', handleDragStart)
+    hydrateRazorpayFromDb().catch(() => {})
     return () => {
       window.removeEventListener('popstate', handlePopState)
       document.removeEventListener('contextmenu', handleContextMenu)
@@ -75,7 +80,7 @@ function App() {
   const isEventExperience = currentPath === '/events/experience'
   const isEventDetail =
     currentPath.startsWith('/events/') && !isEventExperience
-  const isConversationArticle = currentPath === '/conversations/website'
+  const isConversationArticle = currentPath.startsWith('/conversations/')
   const isScrollPage =
     currentPath === '/jaipur-store' ||
     currentPath === '/events' ||
@@ -85,6 +90,7 @@ function App() {
     currentPath === '/shop' ||
     currentPath === '/gift-card' ||
     currentPath === '/service-packages' ||
+    currentPath === '/cart' ||
     currentPath === '/reworn-garments' ||
     currentPath === '/one-of-a-kind' ||
     currentPath === '/people' ||
@@ -114,7 +120,10 @@ function App() {
       return <ShopPage />
     }
     if (currentPath === '/service-packages') {
-      return <ServicePackagesPage />
+      return <ServicePackagesPage onNavigate={navigate} />
+    }
+    if (currentPath === '/cart') {
+      return <CartPage onNavigate={navigate} />
     }
     if (currentPath === '/reworn-garments') {
       return (
@@ -142,7 +151,8 @@ function App() {
       return <DaydreamingPage onNavigate={navigate} />
     }
     if (isConversationArticle) {
-      return <ConversationArticlePage onNavigate={navigate} />
+      const slug = currentPath.slice('/conversations/'.length)
+      return <ConversationArticlePage slug={slug} onNavigate={navigate} />
     }
     if (currentPath === '/in-store-services') {
       return <InStoreServicesPage onNavigate={navigate} />
@@ -151,18 +161,31 @@ function App() {
     return <HomePage />
   }
 
+  const isAdminRoute =
+    currentPath === '/admin' || currentPath.startsWith('/admin/')
+
+  if (isAdminRoute) {
+    return (
+      <CurrencyProvider>
+        <AdminApp currentPath={currentPath} onNavigate={navigate} />
+      </CurrencyProvider>
+    )
+  }
+
   return (
     <CurrencyProvider>
-      <div
-        className={`page ${isScrollPage ? 'page--scroll' : 'page--home'}`}
-        id="home"
-      >
-        <Header currentPath={currentPath} onNavigate={navigate} />
-        <div key={currentPath} className="page-transition">
-          {renderPage()}
+      <CartProvider>
+        <div
+          className={`page ${isScrollPage ? 'page--scroll' : 'page--home'}`}
+          id="home"
+        >
+          <Header currentPath={currentPath} onNavigate={navigate} />
+          <div key={currentPath} className="page-transition">
+            {renderPage()}
+          </div>
+          <Footer onNavigate={navigate} />
         </div>
-        <Footer onNavigate={navigate} />
-      </div>
+      </CartProvider>
     </CurrencyProvider>
   )
 }

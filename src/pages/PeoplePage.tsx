@@ -7,6 +7,7 @@ import {
   PEOPLE_ROW_TWO,
   type TeamMember,
 } from '../data/people'
+import { fetchPeople } from '../lib/db'
 
 function PersonCard({
   member,
@@ -56,7 +57,29 @@ function PersonCard({
 
 export function PeoplePage() {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [rowOne, setRowOne] = useState<TeamMember[]>(PEOPLE_ROW_ONE)
+  const [rowTwo, setRowTwo] = useState<TeamMember[]>(PEOPLE_ROW_TWO)
+  const [rowThree, setRowThree] = useState<TeamMember[]>(PEOPLE_ROW_THREE)
+  const [mainRows, setMainRows] = useState<TeamMember[]>(PEOPLE_MAIN_ROWS)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchPeople().then((rows) => {
+      if (!rows) return
+      const visible = rows.filter((r) => r.is_visible)
+      if (visible.length === 0) return
+      const toMember = (r: (typeof visible)[number]): TeamMember => ({
+        id: r.id,
+        image: r.image_url,
+        name: r.name || undefined,
+        occupation: r.occupation || undefined,
+      })
+      setRowOne(visible.filter((r) => r.row_group === 'row_1').map(toMember))
+      setRowTwo(visible.filter((r) => r.row_group === 'row_2').map(toMember))
+      setRowThree(visible.filter((r) => r.row_group === 'row_3').map(toMember))
+      setMainRows(visible.filter((r) => r.row_group === 'main').map(toMember))
+    })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 400)
@@ -106,7 +129,7 @@ export function PeoplePage() {
       <section className="people-grid-section" aria-label="Lotus Veda team">
         {/* Row 1: 2 Leadership portraits + 3 empty slots */}
         <div className="people-grid-row people-grid-row--five">
-          {PEOPLE_ROW_ONE.map((member, index) => (
+          {rowOne.map((member, index) => (
             <PersonCard
               key={member.id}
               member={member}
@@ -121,7 +144,7 @@ export function PeoplePage() {
 
         {/* Row 2: 4 Core Lead portraits + 1 empty slot */}
         <div className="people-grid-row people-grid-row--five">
-          {PEOPLE_ROW_TWO.map((member, index) => (
+          {rowTwo.map((member, index) => (
             <PersonCard
               key={member.id}
               member={member}
@@ -134,7 +157,7 @@ export function PeoplePage() {
 
         {/* Row 3: 4 portraits + 1 empty slot */}
         <div className="people-grid-row people-grid-row--five">
-          {PEOPLE_ROW_THREE.map((member, index) => (
+          {rowThree.map((member, index) => (
             <PersonCard
               key={member.id}
               member={member}
@@ -146,7 +169,7 @@ export function PeoplePage() {
 
         {/* Rows 4–17: 14 full 5-card rows (70 portraits) */}
         <div className="people-grid-row people-grid-row--five">
-          {PEOPLE_MAIN_ROWS.map((member, index) => (
+          {mainRows.map((member, index) => (
             <PersonCard
               key={member.id}
               member={member}

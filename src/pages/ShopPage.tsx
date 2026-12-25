@@ -1,6 +1,8 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCurrency } from '../context/CurrencyContext'
+import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
+import { createGiftCardOrder } from '../lib/db'
 
 const MIN_AMOUNT = 2500
 const MAX_AMOUNT = 100000
@@ -49,6 +51,9 @@ export function ShopPage() {
   const [message, setMessage] = useState('')
   const [deliveryDate, setDeliveryDate] = useState(getTodayIso)
   const [referenceCode, setReferenceCode] = useState('')
+  const [paymentId, setPaymentId] = useState<string | null>(null)
+  const [paymentError, setPaymentError] = useState('')
+  const [isPaying, setIsPaying] = useState(false)
 
   const sliderPercent =
     ((amount - MIN_AMOUNT) / (MAX_AMOUNT - MIN_AMOUNT)) * 100
@@ -57,9 +62,67 @@ export function ShopPage() {
     setStep('details')
   }
 
-  const handleSubmitGiftCard = (e: FormEvent<HTMLFormElement>) => {
+  const getValidUptoIso = (isoDate: string) => {
+    const [y, m, d] = isoDate.split('-').map(Number)
+    if (!y || !m || !d) return isoDate
+    const dt = new Date(y + 1, m - 1, d)
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+  }
+
+  const persistGiftCard = (code: string) => {
+    createGiftCardOrder({
+      reference_code: code,
+      amount_inr: amount,
+      from_name: fromName,
+      to_name: toName,
+      recipient_email: recipientEmail,
+      recipient_whatsapp: recipientWhatsApp,
+      message,
+      delivery_date: deliveryDate,
+      valid_upto: getValidUptoIso(deliveryDate),
+    }).catch(() => {})
+  }
+
+  const handleSubmitGiftCard = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isPaying) return
+    setPaymentError('')
     const code = `LV-GC-${Math.floor(100000 + Math.random() * 900000)}`
+
+    if (isRazorpayEnabledFor('gift-cards')) {
+      setIsPaying(true)
+      try {
+        const result = await openRazorpayCheckout({
+          amountInr: amount,
+          description: `Lotus Veda Gift Card for ${toName}`,
+          receipt: code,
+          prefill: {
+            name: fromName,
+            email: recipientEmail,
+            contact: recipientWhatsApp,
+          },
+          notes: {
+            type: 'gift_card',
+            from: fromName,
+            to: toName,
+            delivery_date: deliveryDate,
+          },
+        })
+        persistGiftCard(code)
+        setPaymentId(result.paymentId)
+        setReferenceCode(code)
+        setStep('confirmed')
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Payment failed'
+        if (msg !== 'PAYMENT_CANCELLED') setPaymentError(msg)
+      } finally {
+        setIsPaying(false)
+      }
+      return
+    }
+
+    persistGiftCard(code)
+    setPaymentId(null)
     setReferenceCode(code)
     setStep('confirmed')
   }
@@ -353,8 +416,22 @@ export function ShopPage() {
                 />
               </div>
 
-              <button type="submit" className="giftcard-add-btn">
-                ADD
+              {paymentError && (
+                <p className="register-tax-note" role="alert">
+                  {paymentError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="giftcard-add-btn"
+                disabled={isPaying}
+              >
+                {isPaying
+                  ? 'OPENING RAZORPAY...'
+                  : isRazorpayEnabledFor('gift-cards')
+                    ? `PAY ${formatPrice(amount, true)}`
+                    : 'ADD'}
               </button>
             </form>
           )}
@@ -363,6 +440,7 @@ export function ShopPage() {
             <div className="giftcard-confirmation" role="status">
               <p className="giftcard-confirmation-title">
                 GIFT CARD ADDED · {referenceCode}
+                {paymentId ? ` · ${paymentId}` : ''}
               </p>
               <p className="giftcard-confirmation-text">
                 A Lotus Veda Gift Card of{' '}

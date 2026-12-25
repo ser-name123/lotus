@@ -1,5 +1,11 @@
-import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react'
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { fetchJournalPosts, type DbJournalPost } from '../lib/db'
 
 const TOPIC_ROWS = [
   ['How to get better?', 'Everyday', 'RESEARCH', 'Things in between'],
@@ -12,10 +18,35 @@ interface DaydreamingPageProps {
 
 export function DaydreamingPage({ onNavigate }: DaydreamingPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [posts, setPosts] = useState<DbJournalPost[]>([
+    {
+      id: 'default-1',
+      slug: 'website',
+      display_number: '01',
+      title: 'WEBSITE',
+      excerpt: 'Finally the website is up!!',
+      publish_date: '22.12.26',
+      body_paragraphs: [],
+      signoff_text: '',
+      is_published: true,
+      sort_order: 1,
+    },
+  ])
 
-  const handleOpenArticle = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+  useEffect(() => {
+    fetchJournalPosts().then((rows) => {
+      if (!rows) return
+      const published = rows.filter((r) => r.is_published)
+      if (published.length > 0) setPosts(published)
+    })
+  }, [])
+
+  const handleOpenArticle = (
+    e: ReactMouseEvent<HTMLAnchorElement>,
+    slug: string,
+  ) => {
     e.preventDefault()
-    onNavigate('/conversations/website')
+    onNavigate(`/conversations/${slug}`)
   }
 
   return (
@@ -64,36 +95,41 @@ export function DaydreamingPage({ onNavigate }: DaydreamingPageProps) {
         <div className="daydreaming-grid">
           <div className="daydreaming-gutter" aria-hidden="true" />
 
-          <article className="daydreaming-card" data-reveal>
-            <div className="daydreaming-card-body">
-              <span className="daydreaming-card-num">01</span>
-              <h2 className="daydreaming-card-title">WEBSITE</h2>
-              <div className="daydreaming-card-excerpt">
-                <p>Finally the website is up!!</p>
+          {posts.map((post) => (
+            <article key={post.id} className="daydreaming-card" data-reveal>
+              <div className="daydreaming-card-body">
+                <span className="daydreaming-card-num">
+                  {post.display_number}
+                </span>
+                <h2 className="daydreaming-card-title">{post.title}</h2>
+                <div className="daydreaming-card-excerpt">
+                  <p>{post.excerpt}</p>
+                </div>
               </div>
-            </div>
 
-            <div className="daydreaming-card-footer">
-              <a
-                href="/conversations/website"
-                className="click-here-link"
-                data-text="CLICK HERE TO READ"
-                onClick={handleOpenArticle}
-              >
-                CLICK HERE TO READ
-              </a>
-              <span className="daydreaming-card-date">22.12.26</span>
-            </div>
-          </article>
+              <div className="daydreaming-card-footer">
+                <a
+                  href={`/conversations/${post.slug}`}
+                  className="click-here-link"
+                  data-text="CLICK HERE TO READ"
+                  onClick={(e) => handleOpenArticle(e, post.slug)}
+                >
+                  CLICK HERE TO READ
+                </a>
+                <span className="daydreaming-card-date">
+                  {post.publish_date}
+                </span>
+              </div>
+            </article>
+          ))}
 
-          <div
-            className="daydreaming-card daydreaming-card--empty"
-            aria-hidden="true"
-          />
-          <div
-            className="daydreaming-card daydreaming-card--empty"
-            aria-hidden="true"
-          />
+          {Array.from({ length: Math.max(0, 3 - posts.length) }).map((_, i) => (
+            <div
+              key={`empty-${i}`}
+              className="daydreaming-card daydreaming-card--empty"
+              aria-hidden="true"
+            />
+          ))}
         </div>
       </section>
     </main>

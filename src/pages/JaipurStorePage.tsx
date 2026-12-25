@@ -5,6 +5,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { fetchSiteSettings, type DbSiteSettings } from '../lib/db'
 
 const IN_STORE_SERVICES = [
   'Personalise / Customise',
@@ -38,7 +39,14 @@ interface JaipurStorePageProps {
 
 export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [siteSettings, setSiteSettings] = useState<DbSiteSettings | null>(null)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchSiteSettings().then((row) => {
+      if (row) setSiteSettings(row)
+    })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 360)
@@ -194,15 +202,18 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
 
           <address className="store-address">
             <p>
-              3rd Floor, KK Square 2, Prithviraj Rd, C Scheme, Jaipur, Rajasthan
-              302005
+              {siteSettings?.store_address ||
+                '3rd Floor, KK Square 2, Prithviraj Rd, C Scheme, Jaipur, Rajasthan 302005'}
             </p>
-            <p>India</p>
+            {!siteSettings?.store_address && <p>India</p>}
           </address>
 
           <div className="store-directions-wrap">
             <a
-              href="https://maps.app.goo.gl/M14gaZujfKJy4mev7?g_st=ic"
+              href={
+                siteSettings?.maps_url ||
+                'https://maps.app.goo.gl/M14gaZujfKJy4mev7?g_st=ic'
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="click-here-link"
@@ -215,21 +226,25 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
           <div className="store-contact-block">
             <p className="store-contact-row">
               Phone:{' '}
-              <a href="tel:+919897670989" className="store-contact-link">
-                +91 9897670989
+              <a
+                href={`tel:${(siteSettings?.phone || '+919897670989').replace(/\s+/g, '')}`}
+                className="store-contact-link"
+              >
+                {siteSettings?.phone || '+91 9897670989'}
               </a>
             </p>
             <p className="store-contact-row">
               Email:{' '}
               <a
-                href="mailto:lotus.veda@yahoo.com"
+                href={`mailto:${siteSettings?.email || 'lotus.veda@yahoo.com'}`}
                 className="store-contact-link"
               >
-                lotus.veda@yahoo.com
+                {siteSettings?.email || 'lotus.veda@yahoo.com'}
               </a>
             </p>
             <p className="store-contact-row">
-              Opening hours: All days , 10.00am - 8.00pm
+              Opening hours: All days ,{' '}
+              {siteSettings?.store_hours || '10.00am - 8.00pm'}
             </p>
           </div>
         </div>

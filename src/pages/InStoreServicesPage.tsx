@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { createAppointment, fetchInStoreServices } from '../lib/db'
 
 type ServiceActionType = 'appointment' | 'route' | 'mailto' | 'note'
 
@@ -167,6 +168,7 @@ interface InStoreServicesPageProps {
 
 export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES)
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(
     null,
   )
@@ -177,6 +179,23 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
   const [guestNote, setGuestNote] = useState('')
   const [enquirySubmitted, setEnquirySubmitted] = useState(false)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchInStoreServices().then((rows) => {
+      if (!rows) return
+      setServices(
+        rows.map((r) => ({
+          number: r.display_number,
+          title: r.title,
+          bullets: r.bullets,
+          ctaLabel: r.cta_label,
+          actionType: r.action_type,
+          route: r.action_type === 'route' ? r.action_target : undefined,
+          mailto: r.action_type === 'mailto' ? r.action_target : undefined,
+        })),
+      )
+    })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 400)
@@ -227,6 +246,17 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
 
   const handleEnquirySubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (selectedService) {
+      createAppointment({
+        service_number: selectedService.number,
+        service_title: selectedService.title,
+        guest_name: guestName,
+        guest_contact: guestContact,
+        preferred_date: preferredDate,
+        preferred_slot: preferredSlot,
+        note: guestNote,
+      }).catch(() => {})
+    }
     setEnquirySubmitted(true)
   }
 
@@ -284,7 +314,7 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
         aria-label="All in-store services"
       >
         <div className="services-grid">
-          {SERVICES.map((service, index) => (
+          {services.map((service, index) => (
             <article
               key={service.number}
               className="services-card"

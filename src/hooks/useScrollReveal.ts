@@ -7,15 +7,18 @@ export function useScrollReveal<T extends HTMLElement>() {
     const root = containerRef.current
     if (!root) return
 
-    const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'))
-    if (targets.length === 0) return
-
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
 
+    const revealAll = () => {
+      root
+        .querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)')
+        .forEach((el) => el.classList.add('is-revealed'))
+    }
+
     if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
-      targets.forEach((el) => el.classList.add('is-revealed'))
+      revealAll()
       return
     }
 
@@ -31,9 +34,24 @@ export function useScrollReveal<T extends HTMLElement>() {
       { threshold: 0.01, rootMargin: '0px 0px -10px 0px' },
     )
 
-    targets.forEach((el) => observer.observe(el))
+    const observePending = () => {
+      const pending = root.querySelectorAll<HTMLElement>(
+        '[data-reveal]:not(.is-revealed)',
+      )
+      pending.forEach((el) => observer.observe(el))
+    }
 
-    return () => observer.disconnect()
+    observePending()
+
+    const mutationObserver = new MutationObserver(() => {
+      observePending()
+    })
+    mutationObserver.observe(root, { childList: true, subtree: true })
+
+    return () => {
+      mutationObserver.disconnect()
+      observer.disconnect()
+    }
   }, [])
 
   return containerRef

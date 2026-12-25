@@ -1,9 +1,29 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { fetchSiteSettings, type DbSiteSettings } from '../lib/db'
+
+const DEFAULT_SETTINGS: DbSiteSettings = {
+  id: 'default',
+  store_address:
+    '3rd Floor, KK Square 2, Prithviraj Rd, C Scheme, Jaipur, Rajasthan 302005 , INDIA',
+  phone: '+91 9897670989',
+  email: 'lotus.veda@yahoo.com',
+  store_hours: '10.00am - 8.00pm',
+  call_hours: '10.00am - 6.00pm',
+  maps_url: 'https://maps.app.goo.gl/M14gaZujfKJy4mev7?g_st=ic',
+  hero_image_url: '/assets/hero-1.jpg',
+}
 
 export function ConnectPage() {
   const pageRef = useScrollReveal<HTMLElement>()
+  const [settings, setSettings] = useState<DbSiteSettings>(DEFAULT_SETTINGS)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  useEffect(() => {
+    fetchSiteSettings().then((row) => {
+      if (row) setSettings(row)
+    })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 400)
@@ -31,12 +51,15 @@ export function ConnectPage() {
             <h2 className="connect-heading">CALL:</h2>
             <div className="connect-body">
               <p className="connect-lead">
-                <a href="tel:+919897670989" className="connect-link">
-                  +91 9897670989
+                <a
+                  href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                  className="connect-link"
+                >
+                  {settings.phone}
                 </a>
               </p>
               <div className="connect-subblock">
-                <p>10.00am - 6.00pm</p>
+                <p>{settings.call_hours}</p>
                 <p>Monday - Saturday</p>
                 <p>Closed on holi and diwali</p>
               </div>
@@ -52,11 +75,8 @@ export function ConnectPage() {
             <h2 className="connect-heading">EMAIL:</h2>
             <div className="connect-body">
               <p className="connect-lead">
-                <a
-                  href="mailto:lotus.veda@yahoo.com"
-                  className="connect-link"
-                >
-                  lotus.veda@yahoo.com
+                <a href={`mailto:${settings.email}`} className="connect-link">
+                  {settings.email}
                 </a>
               </p>
               <div className="connect-subblock">
@@ -79,21 +99,18 @@ export function ConnectPage() {
             <h2 className="connect-heading">STORE:</h2>
             <div className="connect-body">
               <address className="connect-address">
-                <p>
-                  3rd Floor, KK Square 2, Prithviraj Rd, C Scheme, Jaipur,
-                  Rajasthan 302005 , INDIA
-                </p>
+                <p>{settings.store_address}</p>
               </address>
 
               <div className="connect-subblock">
-                <p>10.00am - 8.00pm</p>
+                <p>{settings.store_hours}</p>
                 <p>Open all days</p>
                 <p>closed on diwali and holi</p>
               </div>
 
               <div className="connect-directions-wrap">
                 <a
-                  href="https://maps.app.goo.gl/M14gaZujfKJy4mev7?g_st=ic"
+                  href={settings.maps_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="click-here-link"

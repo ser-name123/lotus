@@ -1,0 +1,367 @@
+import {
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
+import { useCart } from '../context/CartContext'
+import { useScrollReveal } from '../hooks/useScrollReveal'
+import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
+import { createServicePackageOrder } from '../lib/db'
+
+interface CartPageProps {
+  onNavigate: (path: string) => void
+}
+
+export function CartPage({ onNavigate }: CartPageProps) {
+  const pageRef = useScrollReveal<HTMLElement>()
+  const {
+    items,
+    totalItems,
+    estimatedTotal,
+    hasAssessmentItem,
+    hasOnwardsItem,
+    updateQuantity,
+    removeItem,
+    clearCart,
+  } = useCart()
+
+  const [guestName, setGuestName] = useState('')
+  const [guestEmail, setGuestEmail] = useState('')
+  const [guestWhatsApp, setGuestWhatsApp] = useState('')
+  const [handoverMode, setHandoverMode] = useState('Drop off at Jaipur store')
+  const [garmentNote, setGarmentNote] = useState('')
+  const [orderRef, setOrderRef] = useState('')
+  const [paymentId, setPaymentId] = useState<string | null>(null)
+  const [paymentError, setPaymentError] = useState('')
+  const [isPaying, setIsPaying] = useState(false)
+  const [confirmedCount, setConfirmedCount] = useState(0)
+
+  const handleBackToServices = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    onNavigate('/service-packages')
+  }
+
+  const saveOrderToDb = (code: string) => {
+    createServicePackageOrder({
+      order_ref: code,
+      guest_name: guestName,
+      guest_email: guestEmail,
+      guest_whatsapp: guestWhatsApp,
+      handover_mode: handoverMode,
+      garment_note: garmentNote,
+      items: items.map((c) => ({
+        id: c.id,
+        name: `${c.number} ${c.name}`,
+        quantity: c.quantity,
+        priceLabel: c.priceLabel,
+      })),
+      estimated_total_inr: estimatedTotal,
+    }).catch(() => {})
+  }
+
+  const handleCheckoutSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (isPaying || items.length === 0) return
+    setPaymentError('')
+    const code = `LV-GCARE-${Math.floor(100000 + Math.random() * 900000)}`
+    const countSnapshot = totalItems
+
+    if (isRazorpayEnabledFor('service-packages') && estimatedTotal > 0) {
+      setIsPaying(true)
+      try {
+        const result = await openRazorpayCheckout({
+          amountInr: estimatedTotal,
+          description: `Lotus Veda Garment Care (${countSnapshot} ${countSnapshot === 1 ? 'garment' : 'garments'})`,
+          receipt: code,
+          prefill: {
+            name: guestName,
+            email: guestEmail,
+            contact: guestWhatsApp,
+          },
+          notes: {
+            type: 'service_package',
+            handover: handoverMode,
+          },
+        })
+        saveOrderToDb(code)
+        setPaymentId(result.paymentId)
+        setConfirmedCount(countSnapshot)
+        setOrderRef(code)
+        clearCart()
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Payment failed'
+        if (msg !== 'PAYMENT_CANCELLED') setPaymentError(msg)
+      } finally {
+        setIsPaying(false)
+      }
+      return
+    }
+
+    saveOrderToDb(code)
+    setPaymentId(null)
+    setConfirmedCount(countSnapshot)
+    setOrderRef(code)
+    clearCart()
+  }
+
+  return (
+    <main className="packages-page" ref={pageRef}>
+      {/* Section 1: YOUR CART Title Banner */}
+      <section className="store-banner" aria-label="Cart header">
+        <div className="store-title-group" data-reveal>
+          <h1 className="store-title">
+            <span className="store-title-thin">YOUR </span>
+            <span className="store-title-light">CART</span>
+          </h1>
+        </div>
+
+        <div
+          className="store-meta"
+          data-reveal
+          style={{ '--reveal-delay': '90ms' } as CSSProperties}
+        >
+          <span className="store-meta-light">LOTUS VEDA</span>
+          <span className="store-meta-light">
+            {totalItems} {totalItems === 1 ? 'ITEM' : 'ITEMS'}
+          </span>
+        </div>
+      </section>
+
+      <section className="cart-breadcrumb-section" data-reveal>
+        <a
+          href="/service-packages"
+          className="register-back-link"
+          data-text="ADD MORE SERVICES"
+          onClick={handleBackToServices}
+        >
+          ADD MORE SERVICES
+        </a>
+      </section>
+
+      <section className="packages-shop-section" aria-label="Cart and checkout">
+        {orderRef ? (
+          <div className="giftcard-confirmation" role="status">
+            <p className="giftcard-confirmation-title">
+              BOOKING RECEIVED · {orderRef}
+              {paymentId ? ` · ${paymentId}` : ''}
+            </p>
+            <p className="giftcard-confirmation-text">
+              Thank you, <strong>{guestName}</strong>. Your garment care request
+              ({confirmedCount} {confirmedCount === 1 ? 'garment' : 'garments'})
+              has been saved. Our Jaipur store team will reach out on{' '}
+              <strong>{guestWhatsApp}</strong> / {guestEmail} to coordinate your{' '}
+              {handoverMode.toLowerCase()}.
+            </p>
+            <button
+              type="button"
+              className="giftcard-add-btn"
+              onClick={() => onNavigate('/service-packages')}
+            >
+              BACK TO GARMENT CARE
+            </button>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="cart-empty-state" data-reveal>
+            <p className="packages-intro-copy">
+              Your cart is currently empty. Choose a garment care service to
+              begin your booking.
+            </p>
+            <button
+              type="button"
+              className="package-add-btn"
+              onClick={() => onNavigate('/service-packages')}
+            >
+              BROWSE GARMENT CARE
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Left Column: Selected Services */}
+            <div className="packages-list-col" data-reveal>
+              {items.map((item) => (
+                <article key={item.id} className="package-card">
+                  <div className="cart-item-row">
+                    <div>
+                      <h2 className="package-card-title">
+                        {item.number} {item.name}
+                      </h2>
+                      <p className="package-card-sub">
+                        {item.subtitle} | {item.priceLabel}
+                      </p>
+                    </div>
+
+                    <div className="cart-item-controls">
+                      <div className="package-qty-control">
+                        <button
+                          type="button"
+                          className="package-qty-btn"
+                          aria-label={`Decrease ${item.name}`}
+                          onClick={() => updateQuantity(item.id, -1)}
+                        >
+                          −
+                        </button>
+                        <span className="package-qty-count">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          className="package-qty-btn"
+                          aria-label={`Increase ${item.name}`}
+                          onClick={() => updateQuantity(item.id, 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="giftcard-back-step-btn"
+                        onClick={() => removeItem(item.id)}
+                      >
+                        REMOVE
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+              <div className="cart-summary-footer">
+                <div className="packages-cart-total-row">
+                  <span>ESTIMATED TOTAL</span>
+                  <span>
+                    {estimatedTotal > 0
+                      ? `₹${estimatedTotal.toLocaleString('en-IN')}${hasOnwardsItem || hasAssessmentItem ? '+' : ''}`
+                      : 'Price on assessment'}
+                  </span>
+                </div>
+                {hasAssessmentItem && (
+                  <p className="packages-cart-note">
+                    Final repair quote will be shared after our team assesses
+                    the garment.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: Booking Details Form */}
+            <aside className="packages-cart-col" aria-label="Booking details">
+              <form
+                className="packages-cart-box giftcard-form"
+                onSubmit={handleCheckoutSubmit}
+                data-reveal
+              >
+                <div className="packages-cart-header">
+                  <h2 className="packages-cart-title">BOOKING DETAILS</h2>
+                </div>
+
+                <div className="giftcard-field">
+                  <label htmlFor="cart-name" className="giftcard-field-label">
+                    FULL NAME *
+                  </label>
+                  <input
+                    id="cart-name"
+                    type="text"
+                    required
+                    className="giftcard-underline-input"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                  />
+                </div>
+
+                <div className="giftcard-field">
+                  <label htmlFor="cart-email" className="giftcard-field-label">
+                    EMAIL ADDRESS *
+                  </label>
+                  <input
+                    id="cart-email"
+                    type="email"
+                    required
+                    className="giftcard-underline-input"
+                    value={guestEmail}
+                    onChange={(e) => setGuestEmail(e.target.value)}
+                  />
+                </div>
+
+                <div className="giftcard-field">
+                  <label
+                    htmlFor="cart-whatsapp"
+                    className="giftcard-field-label"
+                  >
+                    WHATSAPP NUMBER *
+                  </label>
+                  <input
+                    id="cart-whatsapp"
+                    type="tel"
+                    required
+                    placeholder="+91"
+                    className="giftcard-underline-input"
+                    value={guestWhatsApp}
+                    onChange={(e) => setGuestWhatsApp(e.target.value)}
+                  />
+                </div>
+
+                <div className="giftcard-field">
+                  <label
+                    htmlFor="cart-handover"
+                    className="giftcard-field-label"
+                  >
+                    GARMENT HANDOVER *
+                  </label>
+                  <select
+                    id="cart-handover"
+                    className="giftcard-underline-input"
+                    value={handoverMode}
+                    onChange={(e) => setHandoverMode(e.target.value)}
+                  >
+                    <option value="Drop off at Jaipur store">
+                      Drop off at Jaipur store
+                    </option>
+                    <option value="Arrange a pick-up (Jaipur)">
+                      Arrange a pick-up (Jaipur)
+                    </option>
+                    <option value="Courier to Jaipur store">
+                      Courier to Jaipur store
+                    </option>
+                  </select>
+                </div>
+
+                <div className="giftcard-field">
+                  <label htmlFor="cart-note" className="giftcard-field-label">
+                    GARMENT DETAILS / NOTE (OPTIONAL)
+                  </label>
+                  <textarea
+                    id="cart-note"
+                    rows={2}
+                    className="giftcard-underline-textarea"
+                    value={garmentNote}
+                    onChange={(e) => setGarmentNote(e.target.value)}
+                  />
+                </div>
+
+                {paymentError && (
+                  <p className="register-tax-note" role="alert">
+                    {paymentError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="giftcard-add-btn"
+                  disabled={isPaying}
+                >
+                  {isPaying
+                    ? 'OPENING RAZORPAY...'
+                    : isRazorpayEnabledFor('service-packages') &&
+                        estimatedTotal > 0
+                      ? `PAY ₹${estimatedTotal.toLocaleString('en-IN')} & BOOK`
+                      : 'CONFIRM BOOKING'}
+                </button>
+              </form>
+            </aside>
+          </>
+        )}
+      </section>
+    </main>
+  )
+}
