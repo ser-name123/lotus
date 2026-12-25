@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import {
-  PEOPLE_LAST_ROW,
   PEOPLE_MAIN_ROWS,
   PEOPLE_ROW_ONE,
+  PEOPLE_ROW_THREE,
   PEOPLE_ROW_TWO,
   type TeamMember,
 } from '../data/people'
@@ -18,14 +18,15 @@ function PersonCard({
   eager?: boolean
 }) {
   const hasMeta = Boolean(member.name || member.occupation)
-  const isChetan = member.id === 'p-01'
   return (
     <article
       className={`people-card${hasMeta ? ' people-card--named' : ''}`}
       tabIndex={hasMeta ? 0 : undefined}
       data-reveal={eager ? undefined : ''}
       style={
-        eager ? undefined : ({ '--reveal-delay': `${delayMs}ms` } as CSSProperties)
+        eager
+          ? undefined
+          : ({ '--reveal-delay': `${delayMs}ms` } as CSSProperties)
       }
       aria-label={
         hasMeta
@@ -41,7 +42,6 @@ function PersonCard({
             : 'Lotus Veda community member'
         }
         className="people-card-img"
-        style={isChetan ? { objectPosition: '50% 68%' } : undefined}
         loading={eager ? 'eager' : 'lazy'}
       />
       {hasMeta && (
@@ -67,8 +67,8 @@ export function PeoplePage() {
 
   return (
     <main className="people-page" ref={pageRef}>
-      {/* Section 1: PEOPLE Title Banner (No bottom divider, matching Readymag /7/) */}
-      <section className="store-banner people-banner" aria-label="People header">
+      {/* Section 1: PEOPLE Title Banner (with bottom hairline divider per Readymag /7/) */}
+      <section className="store-banner" aria-label="People header">
         <div className="store-title-group" data-reveal>
           <h1 className="store-title">
             <span className="store-title-light">PEOPLE</span>
@@ -102,9 +102,9 @@ export function PeoplePage() {
         </p>
       </section>
 
-      {/* Section 3: Exact Readymag 5-Column Portrait Grid (77 Portraits, 2px Gaps) */}
+      {/* Section 3: Exact Readymag 17-Row 5-Column Portrait Grid (80 Portraits) */}
       <section className="people-grid-section" aria-label="Lotus Veda team">
-        {/* Row 1: 4 portraits + empty 5th slot */}
+        {/* Row 1: 2 Leadership portraits + 3 empty slots */}
         <div className="people-grid-row people-grid-row--five">
           {PEOPLE_ROW_ONE.map((member, index) => (
             <PersonCard
@@ -115,11 +115,26 @@ export function PeoplePage() {
             />
           ))}
           <div className="people-grid-spacer" aria-hidden="true" />
+          <div className="people-grid-spacer" aria-hidden="true" />
+          <div className="people-grid-spacer" aria-hidden="true" />
         </div>
 
-        {/* Row 2: 4 portraits + empty 5th slot */}
+        {/* Row 2: 4 Core Lead portraits + 1 empty slot */}
         <div className="people-grid-row people-grid-row--five">
           {PEOPLE_ROW_TWO.map((member, index) => (
+            <PersonCard
+              key={member.id}
+              member={member}
+              delayMs={index * 45}
+              eager
+            />
+          ))}
+          <div className="people-grid-spacer" aria-hidden="true" />
+        </div>
+
+        {/* Row 3: 4 portraits + 1 empty slot */}
+        <div className="people-grid-row people-grid-row--five">
+          {PEOPLE_ROW_THREE.map((member, index) => (
             <PersonCard
               key={member.id}
               member={member}
@@ -129,7 +144,7 @@ export function PeoplePage() {
           <div className="people-grid-spacer" aria-hidden="true" />
         </div>
 
-        {/* Rows 3–15: 5 portraits per row */}
+        {/* Rows 4–17: 14 full 5-card rows (70 portraits) */}
         <div className="people-grid-row people-grid-row--five">
           {PEOPLE_MAIN_ROWS.map((member, index) => (
             <PersonCard
@@ -138,18 +153,6 @@ export function PeoplePage() {
               delayMs={(index % 5) * 35}
             />
           ))}
-        </div>
-
-        {/* Row 16: 4 portraits + empty 5th slot */}
-        <div className="people-grid-row people-grid-row--five">
-          {PEOPLE_LAST_ROW.map((member, index) => (
-            <PersonCard
-              key={member.id}
-              member={member}
-              delayMs={index * 45}
-            />
-          ))}
-          <div className="people-grid-spacer" aria-hidden="true" />
         </div>
       </section>
 
