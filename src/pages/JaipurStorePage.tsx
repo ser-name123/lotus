@@ -111,9 +111,20 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
 
             <div className="store-paragraphs-group">
               <p
-                className="store-subheading"
+                className="store-paragraph"
                 data-reveal
                 style={{ '--reveal-delay': '40ms' } as CSSProperties}
+              >
+                Lotus Veda is more than a retail space. It is a place to slow
+                down, see how things are made, and feel the care behind them.
+                The store reflects the same values as the work itself: natural
+                materials and honest craft.
+              </p>
+
+              <p
+                className="store-subheading"
+                data-reveal
+                style={{ '--reveal-delay': '60ms' } as CSSProperties}
               >
                 Architecture of the Store:
               </p>
@@ -121,7 +132,7 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
               <p
                 className="store-paragraph"
                 data-reveal
-                style={{ '--reveal-delay': '60ms' } as CSSProperties}
+                style={{ '--reveal-delay': '90ms' } as CSSProperties}
               >
                 When we began, we wanted the store to be simple and minimal, so
                 we took the ashram as our inspiration. We tried to keep
@@ -131,22 +142,11 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
               <p
                 className="store-paragraph"
                 data-reveal
-                style={{ '--reveal-delay': '90ms' } as CSSProperties}
-              >
-                Lotus Veda is more than a retail space. It is a place to slow
-                down, see how things are made, and feel the care behind them.
-                The store reflects the same values as the work itself: natural
-                materials and honest craft.
-              </p>
-
-              <p
-                className="store-paragraph"
-                data-reveal
                 style={{ '--reveal-delay': '130ms' } as CSSProperties}
               >
                 The floor is autumn-brown sandstone, and the walls are finished
-                in chemical-free lime wash. Furniture is made of pure wood, and
-                every handle and knob is specially designed in brass. Bamboo
+                in chemical-free lime wash. The furniture is made of pure wood,
+                and every handle and knob is specially designed in brass. Bamboo
                 hangers with brass hooks, cotton-silk handloom curtains and
                 handwoven carpets add texture, while Araish lamps fill the space
                 with a warm, soft light.
@@ -160,9 +160,17 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
                 The design is minimal, so the craft stays in focus. A library
                 invites visitors to sit and read, and a loom installed in the
                 store is used for workshops, where guests can experience weaving
-                for themselves. Outside, projectors play a documentary on the
-                wall, showing the process behind our work to anyone passing by,
+                for themselves. Outside, a documentary about the process behind
+                our work is projected onto the wall, so passers-by can watch it
                 even before they step inside.
+              </p>
+
+              <p
+                className="store-paragraph"
+                data-reveal
+                style={{ '--reveal-delay': '190ms' } as CSSProperties}
+              >
+                A space rooted in craftsmanship, community and stories.
               </p>
             </div>
           </div>
@@ -172,9 +180,6 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
             data-reveal
             style={{ '--reveal-delay': '100ms' } as CSSProperties}
           >
-            <p className="store-closing-line">
-              A space rooted in craftsmanship, community and stories.
-            </p>
             <p className="store-closing-subline">
               We would love to meet you and host you whenever you are in town.
             </p>

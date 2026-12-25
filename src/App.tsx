@@ -5,9 +5,11 @@ import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
 import { JaipurStorePage } from './pages/JaipurStorePage'
 import { EventsPage } from './pages/EventsPage'
+import { ShopEventsPage } from './pages/ShopEventsPage'
 import { EventRegisterPage } from './pages/EventRegisterPage'
 import { EventExperiencePage } from './pages/EventExperiencePage'
 import { ShopPage } from './pages/ShopPage'
+import { ServicePackagesPage } from './pages/ServicePackagesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { PeoplePage } from './pages/PeoplePage'
 import { AboutPage } from './pages/AboutPage'
@@ -77,10 +79,12 @@ function App() {
   const isScrollPage =
     currentPath === '/jaipur-store' ||
     currentPath === '/events' ||
+    currentPath === '/shop/events' ||
     isEventExperience ||
     isEventDetail ||
     currentPath === '/shop' ||
     currentPath === '/gift-card' ||
+    currentPath === '/service-packages' ||
     currentPath === '/reworn-garments' ||
     currentPath === '/one-of-a-kind' ||
     currentPath === '/people' ||
@@ -96,6 +100,9 @@ function App() {
       return <JaipurStorePage onNavigate={navigate} />
     }
     if (currentPath === '/events') return <EventsPage onNavigate={navigate} />
+    if (currentPath === '/shop/events') {
+      return <ShopEventsPage onNavigate={navigate} />
+    }
     if (isEventExperience) {
       return <EventExperiencePage onNavigate={navigate} />
     }
@@ -105,6 +112,9 @@ function App() {
     }
     if (currentPath === '/shop' || currentPath === '/gift-card') {
       return <ShopPage />
+    }
+    if (currentPath === '/service-packages') {
+      return <ServicePackagesPage />
     }
     if (currentPath === '/reworn-garments') {
       return (

@@ -59,9 +59,11 @@ export function DaydreamingPage({ onNavigate }: DaydreamingPageProps) {
         ))}
       </section>
 
-      {/* Section 3: Architectural Journal Grid (Only Entry 01) */}
+      {/* Section 3: Architectural Journal Grid (Aligned with EVENTS / CONVERSATIONS) */}
       <section className="daydreaming-grid-section" aria-label="Journal entries">
         <div className="daydreaming-grid">
+          <div className="daydreaming-gutter" aria-hidden="true" />
+
           <article className="daydreaming-card" data-reveal>
             <div className="daydreaming-card-body">
               <span className="daydreaming-card-num">01</span>

@@ -6,8 +6,8 @@ import {
 } from 'react'
 
 const SHOP_SUBMENU = [
-  { label: 'Events', href: '/events', isRoute: true },
-  { label: 'Service packages', href: '/in-store-services', isRoute: true },
+  { label: 'Events', href: '/shop/events', isRoute: true },
+  { label: 'Service packages', href: '/service-packages', isRoute: true },
   { label: 'Gift card', href: '/shop', isRoute: true },
   { label: 'Reworn garments', href: '/reworn-garments', isRoute: true },
   { label: 'One of a kind', href: '/one-of-a-kind', isRoute: true },

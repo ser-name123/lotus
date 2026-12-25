@@ -2,12 +2,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
-type ServiceActionType =
-  | 'appointment'
-  | 'garment-care'
-  | 'route'
-  | 'mailto'
-  | 'note'
+type ServiceActionType = 'appointment' | 'route' | 'mailto' | 'note'
 
 interface ServiceItem {
   number: string
@@ -41,7 +36,8 @@ const SERVICES: ServiceItem[] = [
       '- Choose your package: ask the store team',
     ],
     ctaLabel: 'CLICK HERE FOR MORE INFORMATION',
-    actionType: 'garment-care',
+    actionType: 'route',
+    route: '/service-packages',
   },
   {
     number: '03',
@@ -157,49 +153,6 @@ const SERVICES: ServiceItem[] = [
   },
 ]
 
-const GARMENT_CARE_TIERS = [
-  {
-    number: '01.',
-    name: 'REFRESH',
-    subtitle: 'Professional Wash & Press',
-    price: '₹450',
-    description:
-      'Give your garment a little refresh. We offer professional washing and steam pressing to bring it back looking and feeling its best.',
-    bullets: [
-      'Drop off your garment at our store.',
-      'Turnaround time: 1 week.',
-    ],
-    closingLines: [],
-  },
-  {
-    number: '02.',
-    name: 'REPAIR',
-    subtitle: 'Mending & Fixes',
-    price: 'Price on assessment',
-    description:
-      "A little wear and tear shouldn't mean the end of a good garment. From loose buttons and damaged buttonholes to tears and other everyday fixes, we'll help you mend and make it last.",
-    bullets: [
-      'Share an image of the damage with us.',
-      'Drop off your garment at our store or arrange a pick-up.',
-      'We use visible mending wherever possible, making the repair a thoughtful design detail.',
-    ],
-    closingLines: ['Pricing will depend on the nature of the repair.'],
-  },
-  {
-    number: '03.',
-    name: 'RESTORE / REFURBISH',
-    subtitle: 'A New Lease of Life',
-    price: '₹3,000 onwards',
-    description:
-      'Sometimes, a garment deserves more than a repair. We reimagine and restore your existing piece through thoughtful interventions such as embroidery, block printing, button changes and other design details.',
-    bullets: [],
-    closingLines: [
-      'Each restoration is designed by our team, with the final design decided by us based on the garment.',
-      'Give an old favourite a new identity, and keep its story going.',
-    ],
-  },
-]
-
 function getTodayIso() {
   const now = new Date()
   const y = now.getFullYear()
@@ -217,7 +170,6 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(
     null,
   )
-  const [showGarmentCare, setShowGarmentCare] = useState(false)
   const [guestName, setGuestName] = useState('')
   const [guestContact, setGuestContact] = useState('')
   const [preferredDate, setPreferredDate] = useState(getTodayIso)
@@ -233,7 +185,7 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const isModalOpen = Boolean(selectedService || showGarmentCare)
+  const isModalOpen = Boolean(selectedService)
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -254,7 +206,6 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
 
   const closeModal = () => {
     setSelectedService(null)
-    setShowGarmentCare(false)
     setEnquirySubmitted(false)
     setGuestName('')
     setGuestContact('')
@@ -266,10 +217,6 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
   const handleServiceAction = (service: ServiceItem) => {
     if (service.actionType === 'route' && service.route) {
       onNavigate(service.route)
-      return
-    }
-    if (service.actionType === 'garment-care') {
-      setShowGarmentCare(true)
       return
     }
     if (service.actionType === 'appointment') {
@@ -382,90 +329,6 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
           ))}
         </div>
       </section>
-
-      {/* GARMENT CARE Popup Box (02 REFRESH / REPAIR) */}
-      {showGarmentCare &&
-        createPortal(
-          <div
-            className="journal-reader-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Garment Care"
-            onClick={closeModal}
-          >
-            <article
-              className="journal-reader-modal garment-care-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="journal-reader-top">
-                <span className="journal-reader-meta">
-                  02 · REFRESH / REPAIR · LOTUS VEDA JAIPUR
-                </span>
-                <button
-                  type="button"
-                  className="gallery-lightbox-close"
-                  onClick={closeModal}
-                >
-                  CLOSE ×
-                </button>
-              </div>
-
-              <h2 className="journal-reader-title">GARMENT CARE</h2>
-              <p className="garment-care-lead">
-                Good clothes deserve a longer life. Whether your garment needs a
-                refresh, a little repair or a new lease of life, we&apos;re here
-                to help you keep it going.
-              </p>
-
-              <div className="garment-care-list">
-                {GARMENT_CARE_TIERS.map((tier) => (
-                  <div key={tier.number} className="garment-care-tier">
-                    <div className="garment-care-tier-head">
-                      <div>
-                        <span className="garment-care-tier-num">
-                          {tier.number} {tier.name}
-                        </span>
-                        <p className="garment-care-tier-sub">
-                          {tier.subtitle} | {tier.price}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="garment-care-tier-desc">{tier.description}</p>
-                    {tier.bullets.length > 0 && (
-                      <ul className="garment-care-bullets">
-                        {tier.bullets.map((bullet) => (
-                          <li key={bullet}>* {bullet}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {tier.closingLines.map((line) => (
-                      <p key={line} className="garment-care-tier-desc">
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </div>
-
-              <div className="services-modal-contact">
-                <p>
-                  Bring your piece to Lotus Veda, Jaipur or call{' '}
-                  <a href="tel:+919897670989" className="store-contact-link">
-                    +91 9897670989
-                  </a>{' '}
-                  ·{' '}
-                  <a
-                    href="mailto:lotus.veda@yahoo.com"
-                    className="store-contact-link"
-                  >
-                    lotus.veda@yahoo.com
-                  </a>
-                </p>
-              </div>
-            </article>
-          </div>,
-          document.body,
-        )}
 
       {/* Minimalist Appointment / Request Popup Box */}
       {selectedService &&
