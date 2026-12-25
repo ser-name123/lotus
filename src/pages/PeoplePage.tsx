@@ -11,17 +11,22 @@ import {
 function PersonCard({
   member,
   delayMs,
+  eager = false,
 }: {
   member: TeamMember
   delayMs: number
+  eager?: boolean
 }) {
   const hasMeta = Boolean(member.name || member.occupation)
+  const isChetan = member.id === 'p-01'
   return (
     <article
       className={`people-card${hasMeta ? ' people-card--named' : ''}`}
       tabIndex={hasMeta ? 0 : undefined}
-      data-reveal
-      style={{ '--reveal-delay': `${delayMs}ms` } as CSSProperties}
+      data-reveal={eager ? undefined : ''}
+      style={
+        eager ? undefined : ({ '--reveal-delay': `${delayMs}ms` } as CSSProperties)
+      }
       aria-label={
         hasMeta
           ? `${member.name} — ${member.occupation}`
@@ -36,7 +41,8 @@ function PersonCard({
             : 'Lotus Veda community member'
         }
         className="people-card-img"
-        loading="lazy"
+        style={isChetan ? { objectPosition: '50% 68%' } : undefined}
+        loading={eager ? 'eager' : 'lazy'}
       />
       {hasMeta && (
         <div className="people-hover-overlay" aria-hidden="true">
@@ -61,8 +67,8 @@ export function PeoplePage() {
 
   return (
     <main className="people-page" ref={pageRef}>
-      {/* Section 1: PEOPLE Title Banner */}
-      <section className="store-banner" aria-label="People header">
+      {/* Section 1: PEOPLE Title Banner (No bottom divider, matching Readymag /7/) */}
+      <section className="store-banner people-banner" aria-label="People header">
         <div className="store-title-group" data-reveal>
           <h1 className="store-title">
             <span className="store-title-light">PEOPLE</span>
@@ -105,6 +111,7 @@ export function PeoplePage() {
               key={member.id}
               member={member}
               delayMs={index * 45}
+              eager
             />
           ))}
           <div className="people-grid-spacer" aria-hidden="true" />

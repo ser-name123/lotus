@@ -193,17 +193,19 @@ button:focus-visible {
 }
 
 .page--home {
+  min-height: 100vh;
   min-height: 100dvh;
   height: auto;
 }
 
 .page--scroll {
+  min-height: 100vh;
   min-height: 100dvh;
   height: auto;
 }
 
 .page--scroll .page-transition {
-  padding-bottom: clamp(76px, 6.8vw, 98px);
+  padding-bottom: clamp(48px, 3.8vw, 60px);
 }
 
 .page--scroll .site-footer {
@@ -1449,7 +1451,7 @@ button:focus-visible {
 .events-past-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: none;
 }
 
 .event-past-card {
@@ -1465,13 +1467,18 @@ button:focus-visible {
 }
 
 .event-past-photo {
+  position: relative;
   width: 100%;
-  aspect-ratio: 325 / 275;
+  height: 0;
+  padding-top: 84.615%;
   overflow: hidden;
   background-color: #f3f1ee;
 }
 
 .event-past-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2282,6 +2289,8 @@ button:focus-visible {
 }
 
 .giftcard-add-btn {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   height: 44px;
   background-color: var(--bg-page);
@@ -2368,6 +2377,8 @@ button:focus-visible {
 
 .giftcard-underline-input,
 .giftcard-underline-textarea {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   background: transparent;
   border: none;
@@ -2429,10 +2440,15 @@ button:focus-visible {
   padding-bottom: 0;
 }
 
+.people-banner {
+  border-bottom: none;
+  padding-bottom: 8px;
+}
+
 .people-intro-section {
   width: 100%;
-  padding: clamp(40px, 5vw, 76px) clamp(20px, 8.6vw, 128px)
-    clamp(32px, 4vw, 56px) var(--content-align-x);
+  padding: clamp(10px, 1.2vw, 18px) clamp(20px, 8.6vw, 128px)
+    clamp(72px, 11.5vw, 175px) var(--content-align-x);
 }
 
 .people-intro-line {
@@ -2446,12 +2462,12 @@ button:focus-visible {
 .people-intro-gratitude {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .people-heart-icon {
-  width: 16px;
+  width: clamp(24px, 2vw, 30px);
   height: auto;
   display: inline-block;
   transform: translateY(1px);
@@ -2459,8 +2475,7 @@ button:focus-visible {
 
 .people-grid-section {
   width: 100%;
-  padding: 0 clamp(20px, 16vw, 236px) clamp(32px, 4vw, 56px)
-    clamp(20px, 3.3vw, 48px);
+  padding: 0 16.3% clamp(24px, 3vw, 44px) 3.3%;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2470,7 +2485,7 @@ button:focus-visible {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .people-grid-row--five {
@@ -2495,19 +2510,24 @@ button:focus-visible {
   color: var(--text-primary);
 }
 
+/* Safari-proof intrinsic 163:198 ratio (avoids WebKit grid aspect-ratio collapse) */
 .people-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 163 / 198;
+  height: 0;
+  padding-top: 121.472%;
   overflow: hidden;
   background-color: #ffffff;
 }
 
 .people-card-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 22%;
   display: block;
   transition: opacity 0.25s ease;
 }
@@ -2947,42 +2967,50 @@ button:focus-visible {
 
 .journal-bento-top {
   width: 100%;
+  height: clamp(680px, 118vw, 1720px);
   display: grid;
-  grid-template-columns: 45% 55%;
-  gap: 2px;
+  grid-template-columns: 46.4% 1fr;
+  gap: 3px;
   align-items: stretch;
   background-color: #ffffff;
 }
 
 .journal-col-left {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-col-right {
   display: grid;
-  grid-template-rows: 29% 35% 36%;
-  gap: 2px;
+  grid-template-rows: 28fr 35fr 37fr;
+  gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-subrow {
   display: grid;
-  grid-template-columns: 62% 38%;
-  gap: 2px;
+  grid-template-columns: 56% 1fr;
+  gap: 3px;
   height: 100%;
+  min-height: 0;
 }
 
 .journal-tile {
   position: relative;
   width: 100%;
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
   background-color: #ffffff;
 }
 
 .journal-tile--left-1,
 .journal-tile--left-2 {
-  aspect-ratio: 3 / 4;
+  height: 100%;
 }
 
 .journal-tile--right-1,
@@ -2990,11 +3018,13 @@ button:focus-visible {
 .journal-tile--sub-1,
 .journal-tile--sub-2 {
   height: 100%;
+  min-height: 0;
 }
 
 .journal-tile--banner {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 0;
+  padding-top: 75%;
 }
 
 .journal-bento-bottom {
@@ -3015,6 +3045,9 @@ button:focus-visible {
 }
 
 .journal-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -3064,6 +3097,8 @@ button:focus-visible {
 .daydreaming-page {
   flex: 1;
   width: 100%;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-page);
   color: var(--text-primary);
   padding-bottom: 0;
@@ -3085,7 +3120,8 @@ button:focus-visible {
 
 .daydreaming-topics-section {
   width: 100%;
-  padding: clamp(64px, 11vw, 165px) clamp(20px, 8.6vw, 128px)
+  margin-top: auto;
+  padding: clamp(120px, 18vw, 260px) clamp(20px, 8.6vw, 128px)
     clamp(24px, 2.8vw, 42px) var(--content-align-x);
   display: flex;
   flex-direction: column;
@@ -3121,16 +3157,13 @@ button:focus-visible {
 .daydreaming-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: calc(var(--content-align-x) - 16px) repeat(
-      3,
-      minmax(0, 1fr)
-    );
+  grid-template-columns: var(--content-align-x) repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: none;
 }
 
 .daydreaming-gutter {
-  border-right: 1px solid var(--border-hairline);
+  border-right: none;
 }
 
 .daydreaming-card {
@@ -3138,9 +3171,13 @@ button:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(32px, 3.6vw, 54px) clamp(20px, 2.8vw, 44px)
-    clamp(32px, 3.6vw, 54px) 16px;
+    clamp(32px, 3.6vw, 54px) clamp(20px, 2.8vw, 44px);
   border-right: 1px solid var(--border-hairline);
   min-height: clamp(240px, 22vw, 310px);
+}
+
+.daydreaming-card:first-of-type {
+  padding-left: 0;
 }
 
 .daydreaming-card:last-child {
@@ -3369,6 +3406,10 @@ button:focus-visible {
 
 .services-card:nth-child(3n) {
   border-right: none;
+}
+
+.services-card:nth-last-child(-n + 3) {
+  border-bottom: none;
 }
 
 .services-card-num {
@@ -4392,12 +4433,18 @@ button:focus-visible {
 }
 
 .experience-gallery-tile {
-  aspect-ratio: 3 / 4;
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 133.333%;
   overflow: hidden;
   background-color: #f3f1ee;
 }
 
 .experience-gallery-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -4676,6 +4723,7 @@ button:focus-visible {
 }
 
 .journal-split-3 {
+  height: clamp(500px, 85vw, 1240px);
   display: grid;
   grid-template-columns: 37.5% 1fr;
   gap: 3px;
@@ -4685,32 +4733,37 @@ button:focus-visible {
 
 .journal-split-3-left {
   display: grid;
-  grid-template-rows: 58.5% 1fr;
+  grid-template-rows: 58.5fr 41.5fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-tile--s3-top {
-  aspect-ratio: 383 / 511;
+  height: 100%;
 }
 
 .journal-tile--s3-bot,
 .journal-tile--s3-right,
 .journal-tile--fill {
   height: 100%;
+  min-height: 0;
 }
 
 .journal-row-3-weighted {
   display: grid;
   grid-template-columns: 28.2% 28.2% 1fr;
   gap: 3px;
+  align-items: stretch;
   background-color: #ffffff;
 }
 
 .journal-tile--r4 {
-  aspect-ratio: 340 / 353;
+  height: clamp(220px, 34.5vw, 500px);
 }
 
 .journal-row-5a {
+  height: clamp(620px, 102vw, 1480px);
   display: grid;
   grid-template-columns: 53.5% 1fr;
   gap: 3px;
@@ -4720,23 +4773,28 @@ button:focus-visible {
 
 .journal-row-5a-left {
   display: grid;
-  grid-template-rows: 64% 1fr;
+  grid-template-rows: 64fr 36fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-row-5a-right {
   display: grid;
-  grid-template-rows: 55.5% 1fr;
+  grid-template-rows: 55.5fr 44.5fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-tile--s5-tall {
-  aspect-ratio: 548 / 669;
+  height: 100%;
 }
 
 .journal-tile--s5-wide,
 .journal-tile--s5-rt1 {
   height: 100%;
+  min-height: 0;
 }
 
 .journal-row-5a-rsub {
@@ -4744,6 +4802,7 @@ button:focus-visible {
   grid-template-columns: 76% 1fr;
   gap: 3px;
   height: 100%;
+  min-height: 0;
 }
 
 .journal-row-5b {
@@ -4754,17 +4813,17 @@ button:focus-visible {
 }
 
 .journal-tile--s5b {
-  aspect-ratio: 4 / 3;
   height: clamp(220px, 34vw, 520px);
-  aspect-ratio: auto;
 }
 
 .journal-tile--banner-43 {
   width: 100%;
-  aspect-ratio: 1024 / 790;
+  height: 0;
+  padding-top: 77.148%;
 }
 
 .journal-mosaic-7 {
+  height: clamp(640px, 109vw, 1580px);
   display: grid;
   grid-template-columns: 63.3% 1fr;
   gap: 3px;
@@ -4774,35 +4833,44 @@ button:focus-visible {
 
 .journal-mosaic-7-left {
   display: grid;
-  grid-template-rows: 57% 1fr;
+  grid-template-rows: 57fr 43fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-mosaic-7-top {
   display: grid;
   grid-template-columns: 66% 1fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-mosaic-7-mid {
   display: grid;
   grid-template-rows: 1fr 1fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-tile--m7-wide {
-  aspect-ratio: 653 / 477;
+  height: 100%;
 }
 
 .journal-mosaic-7-right {
   display: grid;
-  grid-template-rows: 47% 1fr;
+  grid-template-rows: 47fr 53fr;
   gap: 3px;
+  height: 100%;
+  min-height: 0;
 }
 
 .journal-tile--m7-r1,
 .journal-tile--m7-r2 {
   height: 100%;
+  min-height: 0;
 }
 
 .journal-row-2-tall {
@@ -4820,7 +4888,8 @@ button:focus-visible {
 }
 
 .journal-tile--portrait {
-  aspect-ratio: 3 / 4;
+  height: 0;
+  padding-top: 133.333%;
 }
 
 .journal-row-2-land {
@@ -4831,7 +4900,8 @@ button:focus-visible {
 }
 
 .journal-tile--land {
-  aspect-ratio: 511 / 398;
+  height: 0;
+  padding-top: 77.886%;
 }
 
 .journal-row-11 {
@@ -4843,11 +4913,13 @@ button:focus-visible {
 }
 
 .journal-tile--b11-1 {
-  aspect-ratio: 410 / 615;
+  height: 0;
+  padding-top: 150%;
 }
 
 .journal-tile--b11-2 {
-  aspect-ratio: 298 / 450;
+  height: 0;
+  padding-top: 151.007%;
 }
 
 /* =========================================
@@ -4939,6 +5011,9 @@ button:focus-visible {
 }
 
 .package-add-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
   min-width: 160px;
   height: 40px;
   padding: 0 22px;
@@ -5114,6 +5189,7 @@ button:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .journal-bento-top,
   .journal-split-3,
   .journal-row-3-weighted,
   .journal-row-5a,
@@ -5122,16 +5198,49 @@ button:focus-visible {
   .journal-row-2-tall,
   .journal-row-2-land,
   .journal-row-11 {
+    height: auto;
     grid-template-columns: 1fr;
+  }
+
+  .journal-col-left,
+  .journal-col-right,
+  .journal-split-3-left,
+  .journal-row-5a-left,
+  .journal-row-5a-right,
+  .journal-row-5a-rsub,
+  .journal-mosaic-7-left,
+  .journal-mosaic-7-top,
+  .journal-mosaic-7-mid,
+  .journal-mosaic-7-right {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .journal-tile--left-1,
+  .journal-tile--left-2,
+  .journal-tile--right-1,
+  .journal-tile--right-2,
+  .journal-tile--sub-1,
+  .journal-tile--sub-2,
+  .journal-tile--s3-top,
+  .journal-tile--s3-bot,
+  .journal-tile--s3-right,
+  .journal-tile--s5-tall,
+  .journal-tile--s5-wide,
+  .journal-tile--s5-rt1,
+  .journal-tile--fill,
+  .journal-tile--m7-wide,
+  .journal-tile--m7-r1,
+  .journal-tile--m7-r2,
+  .journal-tile--s5b,
+  .journal-tile--r4 {
+    height: 0;
+    padding-top: 120%;
   }
 
   .journal-row-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .journal-tile--s5b {
-    height: auto;
-    aspect-ratio: 4 / 3;
   }
 
   .packages-intro-section,

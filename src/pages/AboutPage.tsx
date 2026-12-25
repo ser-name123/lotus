@@ -58,8 +58,7 @@ export function AboutPage() {
         <div className="journal-bento-top">
           <div className="journal-col-left">
             <figure
-              className="journal-tile journal-tile--left-1 norlha-hover-card"
-              tabIndex={0}
+              className="journal-tile journal-tile--left-1"
               data-reveal
             >
               <img
@@ -68,15 +67,14 @@ export function AboutPage() {
                 className="journal-img"
                 loading="eager"
               />
-              <figcaption className="norlha-hover-overlay">
-                <p className="norlha-hover-top">02.01.26</p>
-                <p className="norlha-hover-bottom">
+              <figcaption className="journal-caption journal-caption--mid">
+                <p>02.01.26</p>
+                <p className="journal-caption-gap">
                   Work on yourself.
                   <br />
                   Be a little better than yesterday.
-                  <br />
-                  Bhuj
                 </p>
+                <p className="journal-caption-gap">Bhuj</p>
               </figcaption>
             </figure>
 
@@ -95,8 +93,7 @@ export function AboutPage() {
 
           <div className="journal-col-right">
             <figure
-              className="journal-tile journal-tile--right-1 norlha-hover-card"
-              tabIndex={0}
+              className="journal-tile journal-tile--right-1"
               data-reveal
             >
               <img
@@ -105,13 +102,10 @@ export function AboutPage() {
                 className="journal-img"
                 loading="eager"
               />
-              <figcaption className="norlha-hover-overlay">
-                <p className="norlha-hover-top">02.01.26</p>
-                <p className="norlha-hover-bottom">
-                  Coexist and freedom
-                  <br />
-                  Bhuj
-                </p>
+              <figcaption className="journal-caption journal-caption--bottom">
+                <p>02.01.26</p>
+                <p>Coexist and freedom</p>
+                <p className="journal-caption-gap">Bhuj</p>
               </figcaption>
             </figure>
 
