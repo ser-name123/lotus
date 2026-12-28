@@ -16,7 +16,7 @@ interface CartContextValue {
   estimatedTotal: number
   hasAssessmentItem: boolean
   hasOnwardsItem: boolean
-  addItem: (item: Omit<CartServiceItem, 'quantity'>) => void
+  addItem: (item: Omit<CartServiceItem, 'quantity'>, quantity?: number) => void
   updateQuantity: (id: string, delta: number) => void
   removeItem: (id: string) => void
   clearCart: () => void
@@ -50,15 +50,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items])
 
-  const addItem = (item: Omit<CartServiceItem, 'quantity'>) => {
+  const addItem = (item: Omit<CartServiceItem, 'quantity'>, quantity = 1) => {
+    const qty = Math.max(1, Math.floor(quantity))
     setItems((prev) => {
       const existing = prev.find((i) => i.id === item.id)
       if (existing) {
         return prev.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i,
+          i.id === item.id ? { ...i, quantity: i.quantity + qty } : i,
         )
       }
-      return [...prev, { ...item, quantity: 1 }]
+      return [...prev, { ...item, quantity: qty }]
     })
   }
 

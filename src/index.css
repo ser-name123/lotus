@@ -2470,7 +2470,7 @@ button:focus-visible {
 
 .people-grid-section {
   width: 100%;
-  padding: 0 clamp(20px, 19vw, 280px) clamp(32px, 4vw, 56px)
+  padding: 0 clamp(20px, 15.5vw, 225px) clamp(32px, 4vw, 56px)
     var(--content-align-x);
   display: flex;
   flex-direction: column;
@@ -4876,6 +4876,13 @@ button:focus-visible {
   background-color: #ffffff;
 }
 
+.journal-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  background-color: #ffffff;
+}
+
 .journal-row-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5046,7 +5053,11 @@ button:focus-visible {
 }
 
 .package-card-actions {
-  margin-top: 10px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .package-add-btn {
@@ -5056,6 +5067,10 @@ button:focus-visible {
   min-width: 160px;
   height: 40px;
   padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   background-color: var(--bg-page);
   border: 1px solid var(--text-primary);
   color: var(--text-primary);
@@ -5073,6 +5088,46 @@ button:focus-visible {
   color: #ffffff;
   font-weight: 600;
   font-variation-settings: 'wght' 600;
+}
+
+.package-card--detail {
+  border-bottom: none;
+  padding-top: 24px;
+}
+
+.package-detail-price-row,
+.package-detail-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.package-detail-price-label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.package-detail-price-val {
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.package-added-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.package-view-cart-btn,
+.package-detail-enquire {
+  width: 100%;
 }
 
 .package-qty-control {
@@ -5280,6 +5335,10 @@ button:focus-visible {
   .journal-tile--r4 {
     height: 0;
     padding-top: 120%;
+  }
+
+  .journal-row-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .journal-row-4 {

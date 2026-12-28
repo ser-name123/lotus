@@ -1,68 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { useCart } from '../context/CartContext'
-import { fetchServicePackages } from '../lib/db'
-
-interface ServicePackage {
-  id: string
-  number: string
-  name: string
-  subtitle: string
-  priceLabel: string
-  unitPriceInr: number | null
-  description: string
-  bullets: string[]
-  closingLines: string[]
-}
-
-const SERVICE_PACKAGES: ServicePackage[] = [
-  {
-    id: 'refresh',
-    number: '01.',
-    name: 'REFRESH',
-    subtitle: 'Professional Wash & Press',
-    priceLabel: '₹450',
-    unitPriceInr: 450,
-    description:
-      'Give your garment a little refresh. We offer professional washing and steam pressing to bring it back looking and feeling its best.',
-    bullets: [
-      'Drop off your garment at our store.',
-      'Turnaround time: 1 week.',
-    ],
-    closingLines: [],
-  },
-  {
-    id: 'repair',
-    number: '02.',
-    name: 'REPAIR',
-    subtitle: 'Mending & Fixes',
-    priceLabel: 'Price on assessment',
-    unitPriceInr: null,
-    description:
-      "A little wear and tear shouldn't mean the end of a good garment. From loose buttons and damaged buttonholes to tears and other everyday fixes, we'll help you mend and make it last.",
-    bullets: [
-      'Share an image of the damage with us.',
-      'Drop off your garment at our store or arrange a pick-up.',
-      'We use visible mending wherever possible, making the repair a thoughtful design detail.',
-    ],
-    closingLines: ['Pricing will depend on the nature of the repair.'],
-  },
-  {
-    id: 'restore',
-    number: '03.',
-    name: 'RESTORE / REFURBISH',
-    subtitle: 'A New Lease of Life',
-    priceLabel: '₹3,000 onwards',
-    unitPriceInr: 3000,
-    description:
-      'Sometimes, a garment deserves more than a repair. We reimagine and restore your existing piece through thoughtful interventions such as embroidery, block printing, button changes and other design details.',
-    bullets: [],
-    closingLines: [
-      'Each restoration is designed by our team, with the final design decided by us based on the garment.',
-      'Give an old favourite a new identity, and keep its story going.',
-    ],
-  },
-]
+import { fetchServicePackages, fetchSiteSettings } from '../lib/db'
+import {
+  DEFAULT_SERVICE_PACKAGES,
+  isBookablePackage,
+  mapDbServicePackage,
+  splitDescriptionParagraphs,
+  type ServicePackageItem,
+} from '../data/servicePackages'
 
 interface ServicePackagesPageProps {
   onNavigate: (path: string) => void
@@ -70,28 +15,19 @@ interface ServicePackagesPageProps {
 
 export function ServicePackagesPage({ onNavigate }: ServicePackagesPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
-  const { addItem } = useCart()
-  const [packages, setPackages] = useState<ServicePackage[]>(SERVICE_PACKAGES)
+  const [packages, setPackages] = useState<ServicePackageItem[]>(
+    DEFAULT_SERVICE_PACKAGES,
+  )
+  const [contactEmail, setContactEmail] = useState('lotus.veda@yahoo.com')
   const [showTopBtn, setShowTopBtn] = useState(false)
 
   useEffect(() => {
     fetchServicePackages().then((rows) => {
       if (!rows) return
-      setPackages(
-        rows
-          .filter((r) => r.is_active)
-          .map((r) => ({
-            id: r.slug,
-            number: r.display_number,
-            name: r.name,
-            subtitle: r.subtitle,
-            priceLabel: r.price_label,
-            unitPriceInr: r.unit_price_inr,
-            description: r.description,
-            bullets: r.bullets,
-            closingLines: r.closing_lines,
-          })),
-      )
+      setPackages(rows.filter((r) => r.is_active).map(mapDbServicePackage))
+    })
+    fetchSiteSettings().then((settings) => {
+      if (settings?.email) setContactEmail(settings.email)
     })
   }, [])
 
@@ -102,16 +38,11 @@ export function ServicePackagesPage({ onNavigate }: ServicePackagesPageProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const handleBookNow = (pkg: ServicePackage) => {
-    addItem({
-      id: pkg.id,
-      number: pkg.number,
-      name: pkg.name,
-      subtitle: pkg.subtitle,
-      priceLabel: pkg.priceLabel,
-      unitPriceInr: pkg.unitPriceInr,
-    })
-    onNavigate('/cart')
+  const getEnquireHref = (pkg: ServicePackageItem) => {
+    const subject = encodeURIComponent(
+      `Enquiry: ${pkg.number} ${pkg.name} — Lotus Veda Garment Care`,
+    )
+    return `mailto:${contactEmail}?subject=${subject}`
   }
 
   return (
@@ -144,57 +75,72 @@ export function ServicePackagesPage({ onNavigate }: ServicePackagesPageProps) {
         </p>
       </section>
 
-      {/* Section 3: Clean Single-Column Garment Care Packages (No inline cart box) */}
+      {/* Section 3: Clean Single-Column Garment Care Packages (Prices shown on booking page) */}
       <section
         className="packages-single-section"
         aria-label="Garment care packages"
       >
         <div className="packages-list-col">
-          {packages.map((pkg, index) => (
-            <article
-              key={pkg.id}
-              className="package-card"
-              data-reveal
-              style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
-            >
-              <div className="package-card-head">
-                <div>
-                  <h2 className="package-card-title">
-                    {pkg.number} {pkg.name}
-                  </h2>
-                  <p className="package-card-sub">
-                    {pkg.subtitle} | {pkg.priceLabel}
-                  </p>
+          {packages.map((pkg, index) => {
+            const descParagraphs = splitDescriptionParagraphs(pkg.description)
+            const canBook = isBookablePackage(pkg)
+
+            return (
+              <article
+                key={pkg.id}
+                className="package-card"
+                data-reveal
+                style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
+              >
+                <div className="package-card-head">
+                  <div>
+                    <h2 className="package-card-title">
+                      {pkg.number} {pkg.name}
+                    </h2>
+                    <p className="package-card-sub">{pkg.subtitle}</p>
+                  </div>
                 </div>
-              </div>
 
-              <p className="package-card-desc">{pkg.description}</p>
+                {descParagraphs.map((paragraph) => (
+                  <p key={paragraph} className="package-card-desc">
+                    {paragraph}
+                  </p>
+                ))}
 
-              {pkg.bullets.length > 0 && (
-                <ul className="garment-care-bullets">
-                  {pkg.bullets.map((bullet) => (
-                    <li key={bullet}>* {bullet}</li>
-                  ))}
-                </ul>
-              )}
+                {pkg.bullets.length > 0 && (
+                  <ul className="garment-care-bullets">
+                    {pkg.bullets.map((bullet) => (
+                      <li key={bullet}>* {bullet}</li>
+                    ))}
+                  </ul>
+                )}
 
-              {pkg.closingLines.map((line) => (
-                <p key={line} className="package-card-desc">
-                  {line}
-                </p>
-              ))}
+                {pkg.closingLines.map((line) => (
+                  <p key={line} className="package-card-desc">
+                    {line}
+                  </p>
+                ))}
 
-              <div className="package-card-actions">
-                <button
-                  type="button"
-                  className="package-add-btn"
-                  onClick={() => handleBookNow(pkg)}
-                >
-                  BOOK NOW
-                </button>
-              </div>
-            </article>
-          ))}
+                <div className="package-card-actions">
+                  {canBook && (
+                    <button
+                      type="button"
+                      className="package-add-btn"
+                      onClick={() => onNavigate(`/service-packages/${pkg.id}`)}
+                    >
+                      BOOK NOW
+                    </button>
+                  )}
+                  <a
+                    href={getEnquireHref(pkg)}
+                    className="package-add-btn package-enquire-btn"
+                  >
+                    ENQUIRE NOW
+                  </a>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
 

@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useState,
   type CSSProperties,
   type FormEvent,
@@ -36,6 +37,23 @@ export function CartPage({ onNavigate }: CartPageProps) {
   const [paymentError, setPaymentError] = useState('')
   const [isPaying, setIsPaying] = useState(false)
   const [confirmedCount, setConfirmedCount] = useState(0)
+
+  const isRefreshOnly =
+    items.length > 0 && items.every((item) => item.id === 'refresh')
+
+  const handoverOptions = isRefreshOnly
+    ? ['Drop off at Jaipur store', 'Arrange a pick-up']
+    : [
+        'Drop off at Jaipur store',
+        'Arrange a pick-up',
+        'Courier to Jaipur store',
+      ]
+
+  useEffect(() => {
+    if (!handoverOptions.includes(handoverMode)) {
+      setHandoverMode(handoverOptions[0])
+    }
+  }, [isRefreshOnly, handoverMode])
 
   const handleBackToServices = (e: ReactMouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
@@ -314,15 +332,11 @@ export function CartPage({ onNavigate }: CartPageProps) {
                     value={handoverMode}
                     onChange={(e) => setHandoverMode(e.target.value)}
                   >
-                    <option value="Drop off at Jaipur store">
-                      Drop off at Jaipur store
-                    </option>
-                    <option value="Arrange a pick-up (Jaipur)">
-                      Arrange a pick-up (Jaipur)
-                    </option>
-                    <option value="Courier to Jaipur store">
-                      Courier to Jaipur store
-                    </option>
+                    {handoverOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

@@ -11,6 +11,7 @@ import { EventRegisterPage } from './pages/EventRegisterPage'
 import { EventExperiencePage } from './pages/EventExperiencePage'
 import { ShopPage } from './pages/ShopPage'
 import { ServicePackagesPage } from './pages/ServicePackagesPage'
+import { ServicePackageDetailPage } from './pages/ServicePackageDetailPage'
 import { CartPage } from './pages/CartPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { PeoplePage } from './pages/PeoplePage'
@@ -80,6 +81,7 @@ function App() {
   const isEventExperience = currentPath === '/events/experience'
   const isEventDetail =
     currentPath.startsWith('/events/') && !isEventExperience
+  const isServicePackageDetail = currentPath.startsWith('/service-packages/')
   const isConversationArticle = currentPath.startsWith('/conversations/')
   const isScrollPage =
     currentPath === '/jaipur-store' ||
@@ -90,6 +92,7 @@ function App() {
     currentPath === '/shop' ||
     currentPath === '/gift-card' ||
     currentPath === '/service-packages' ||
+    isServicePackageDetail ||
     currentPath === '/cart' ||
     currentPath === '/reworn-garments' ||
     currentPath === '/one-of-a-kind' ||
@@ -121,6 +124,10 @@ function App() {
     }
     if (currentPath === '/service-packages') {
       return <ServicePackagesPage onNavigate={navigate} />
+    }
+    if (isServicePackageDetail) {
+      const slug = currentPath.slice('/service-packages/'.length)
+      return <ServicePackageDetailPage slug={slug} onNavigate={navigate} />
     }
     if (currentPath === '/cart') {
       return <CartPage onNavigate={navigate} />
