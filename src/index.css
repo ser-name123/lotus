@@ -2470,17 +2470,17 @@ button:focus-visible {
 
 .people-grid-section {
   width: 100%;
-  padding: 0 clamp(20px, 8.6vw, 128px) clamp(32px, 4vw, 56px)
+  padding: 0 clamp(20px, 3vw, 44px) clamp(32px, 4vw, 56px)
     var(--content-align-x);
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.25vw, 18px);
+  gap: clamp(10px, 1.1vw, 16px);
 }
 
 .people-grid-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.25vw, 18px);
+  gap: clamp(10px, 1.1vw, 16px);
   align-items: stretch;
 }
 
