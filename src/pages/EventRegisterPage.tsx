@@ -6,8 +6,12 @@ import {
 } from 'react'
 import { getUpcomingEventBySlug, type UpcomingEventItem } from '../data/events'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { isRazorpayEnabledFor } from '../lib/razorpay'
+import { useCart } from '../context/CartContext'
 import { saveCheckoutSession, splitFullName } from '../lib/checkoutSession'
+import {
+  CartAddedDrawer,
+  type CartDrawerPreviewItem,
+} from '../components/CartAddedDrawer'
 import {
   createEventRegistration,
   fetchEventBookedSeats,
@@ -46,6 +50,11 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
     Record<string, number>
   >({})
   const pageRef = useScrollReveal<HTMLElement>()
+  const { addItem } = useCart()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerItem, setDrawerItem] = useState<CartDrawerPreviewItem | null>(
+    null,
+  )
 
   const [selectedSession, setSelectedSession] = useState(event.sessions[0])
   const [confirmedSession, setConfirmedSession] = useState('')
@@ -212,7 +221,25 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
           seats,
         },
       })
-      onNavigate('/checkout')
+      addItem(
+        {
+          id: `event-${slug}__${selectedSession}`,
+          number: 'EV.',
+          name: event.title,
+          subtitle: selectedSession,
+          priceLabel: `₹${event.priceInr.toLocaleString('en-IN')}`,
+          unitPriceInr: event.priceInr,
+          image: event.image,
+        },
+        seats,
+      )
+      setDrawerItem({
+        title: event.title,
+        priceText: `Rs.${totalAmount.toLocaleString('en-IN')}`,
+        metaText: `${selectedSession} · ${seats} ${seats === 1 ? 'seat' : 'seats'}`,
+        image: event.image,
+      })
+      setDrawerOpen(true)
       return
     }
 
@@ -405,9 +432,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                   className="giftcard-add-btn"
                   disabled={isPaying}
                 >
-                  {isPaying
-                    ? 'OPENING RAZORPAY...'
-                    : `${isRazorpayEnabledFor('events') ? 'PAY' : 'ADD'} · ${formatInr(totalAmount)}`}
+                  ADD TO CART
                 </button>
                 <button
                   type="button"
@@ -476,6 +501,20 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
           </div>
         </div>
       </section>
+
+      <CartAddedDrawer
+        open={drawerOpen}
+        item={drawerItem}
+        onClose={() => setDrawerOpen(false)}
+        onCheckout={() => {
+          setDrawerOpen(false)
+          onNavigate('/checkout')
+        }}
+        onViewCart={() => {
+          setDrawerOpen(false)
+          onNavigate('/cart')
+        }}
+      />
     </main>
   )
 }

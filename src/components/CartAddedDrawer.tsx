@@ -56,6 +56,10 @@ export function CartAddedDrawer({
         items.length === 1 &&
         items[0].id.startsWith('gift-card-') &&
         existing?.type === 'gift-card'
+      const isSingleEvent =
+        items.length === 1 &&
+        items[0].id.startsWith('event-') &&
+        existing?.type === 'event'
 
       if (isSingleGiftCard && existing) {
         const gcItem = items[0]
@@ -72,6 +76,25 @@ export function CartAddedDrawer({
             },
           ],
         })
+      } else if (isSingleEvent && existing) {
+        const evItem = items[0]
+        const evTotal = (evItem.unitPriceInr ?? existing.amountInr) * evItem.quantity
+        saveCheckoutSession({
+          ...existing,
+          amountInr: evTotal,
+          items: [
+            {
+              ...existing.items[0],
+              quantity: evItem.quantity,
+              amountInr: evTotal,
+              image: evItem.image || existing.items[0]?.image,
+            },
+          ],
+          payload: {
+            ...existing.payload,
+            seats: evItem.quantity,
+          },
+        })
       } else {
         saveCheckoutSession({
           type: 'service-packages',
@@ -81,12 +104,18 @@ export function CartAddedDrawer({
           returnPath: '/shop',
           items: items.map((c) => {
             const isGc = c.id.startsWith('gift-card-')
+            const isEv = c.id.startsWith('event-')
             return {
-              title: isGc ? 'Lotus Veda Gift Card' : `${c.number} ${c.name}`,
+              title: isGc
+                ? 'Lotus Veda Gift Card'
+                : isEv
+                  ? c.name
+                  : `${c.number} ${c.name}`,
               subtitle: c.subtitle,
               quantity: c.quantity,
               amountInr: (c.unitPriceInr ?? 0) * c.quantity,
-              image: isGc ? '/assets/gift-card-back.jpg' : undefined,
+              image:
+                c.image || (isGc ? '/assets/gift-card-back.jpg' : undefined),
             }
           }),
           prefill: existing?.prefill ?? {
@@ -162,14 +191,18 @@ export function CartAddedDrawer({
           ) : (
             items.map((cartItem) => {
               const isGiftCard = cartItem.id.startsWith('gift-card-')
+              const isEvent = cartItem.id.startsWith('event-')
+              const thumbSrc =
+                cartItem.image ||
+                (isGiftCard ? '/assets/gift-card-back.jpg' : undefined)
               const lineTotal = (cartItem.unitPriceInr ?? 0) * cartItem.quantity
               return (
                 <div key={cartItem.id} className="cart-drawer-row">
                   <div className="cart-drawer-item">
                     <div className="cart-drawer-thumb-wrap">
-                      {isGiftCard ? (
+                      {thumbSrc ? (
                         <img
-                          src="/assets/gift-card-back.jpg"
+                          src={thumbSrc}
                           alt={cartItem.name}
                           className="cart-drawer-thumb"
                         />
@@ -186,7 +219,9 @@ export function CartAddedDrawer({
                           <p className="cart-drawer-item-title">
                             {isGiftCard
                               ? 'Lotus Veda Gift Card'
-                              : `${cartItem.number} ${cartItem.name}`}
+                              : isEvent
+                                ? cartItem.name
+                                : `${cartItem.number} ${cartItem.name}`}
                           </p>
                           <p className="cart-drawer-item-meta">
                             {cartItem.subtitle}

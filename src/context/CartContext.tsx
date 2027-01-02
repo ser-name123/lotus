@@ -7,6 +7,7 @@ export interface CartServiceItem {
   subtitle: string
   priceLabel: string
   unitPriceInr: number | null
+  image?: string
   quantity: number
 }
 
