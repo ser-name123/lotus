@@ -46,30 +46,33 @@ export function AboutPage() {
 
   return (
     <main className="about-page" ref={pageRef}>
-      {/* Section 1: Minimalist Editorial Opening Canvas */}
+      {/* Section 1: Standard Page Title Banner (with full-width bottom border) */}
+      <section className="store-banner" aria-label="A Lil Bit Of Us header">
+        <div className="store-title-group" data-reveal>
+          <h1 className="about-title">
+            <span className="about-title-thin">A LIL</span>
+            <span className="about-title-light">BIT OF US!</span>
+          </h1>
+        </div>
+
+        <div
+          className="store-meta"
+          data-reveal
+          style={{ '--reveal-delay': '90ms' } as CSSProperties}
+        >
+          <span className="about-meta-light">LOTUS VEDA</span>
+          <span>
+            <span className="about-meta-medium">Memories</span>
+            <span className="about-meta-light"> | Behind the scenes</span>
+          </span>
+        </div>
+      </section>
+
+      {/* Editorial Subcaption */}
       <section
         className="about-opening-canvas"
         aria-label="A Lil Bit Of Us introduction"
       >
-        <div className="about-opening-top">
-          <h1 className="about-title" data-reveal>
-            <span className="about-title-thin">A LIL</span>
-            <span className="about-title-light">BIT OF US!</span>
-          </h1>
-
-          <div
-            className="about-meta"
-            data-reveal
-            style={{ '--reveal-delay': '90ms' } as CSSProperties}
-          >
-            <span className="about-meta-light">LOTUS VEDA</span>
-            <span>
-              <span className="about-meta-medium">memories</span>
-              <span className="about-meta-light"> | Behind the scenes</span>
-            </span>
-          </div>
-        </div>
-
         <div
           className="about-opening-subcaption"
           data-reveal
@@ -77,7 +80,7 @@ export function AboutPage() {
         >
           <p>Things we think about</p>
           <p>Picture book</p>
-          <p>Sharing some moments of work.joy.and more joys</p>
+          <p>Sharing some moments of work.joy.and more joy</p>
         </div>
       </section>
 

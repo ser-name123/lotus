@@ -225,15 +225,6 @@ export function JaipurStorePage({ onNavigate }: JaipurStorePageProps) {
 
           <div className="store-contact-block">
             <p className="store-contact-row">
-              Phone:{' '}
-              <a
-                href={`tel:${(siteSettings?.phone || '+919897670989').replace(/\s+/g, '')}`}
-                className="store-contact-link"
-              >
-                {siteSettings?.phone || '+91 9897670989'}
-              </a>
-            </p>
-            <p className="store-contact-row">
               Email:{' '}
               <a
                 href={`mailto:${siteSettings?.email || 'lotus.veda@yahoo.com'}`}

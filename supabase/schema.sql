@@ -742,6 +742,24 @@ $$;
 
 grant execute on function public.get_event_booked_seats(text) to anon, authenticated;
 
+create or replace function public.get_booked_appointment_slots(
+  p_service_number text,
+  p_preferred_date date
+)
+returns table (preferred_slot text)
+language sql
+security definer
+set search_path = ''
+as $$
+  select distinct a.preferred_slot
+  from public.appointments a
+  where a.service_number = p_service_number
+    and a.preferred_date = p_preferred_date
+    and a.status <> 'cancelled';
+$$;
+
+grant execute on function public.get_booked_appointment_slots(text, date) to anon, authenticated;
+
 -- ============================================================================
 -- 12F. Supabase Storage Bucket for Admin Image Uploads (`media`)
 -- ============================================================================

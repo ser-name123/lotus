@@ -10,6 +10,22 @@ import { useScrollReveal } from '../hooks/useScrollReveal'
 import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
 import { createServicePackageOrder } from '../lib/db'
 
+function getTodayIso() {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+const PICKUP_TIME_SLOTS = [
+  '10:00 AM - 12:00 PM',
+  '12:00 PM - 2:00 PM',
+  '2:00 PM - 4:00 PM',
+  '4:00 PM - 6:00 PM',
+  '6:00 PM - 8:00 PM',
+]
+
 interface CartPageProps {
   onNavigate: (path: string) => void
 }
@@ -31,6 +47,9 @@ export function CartPage({ onNavigate }: CartPageProps) {
   const [guestEmail, setGuestEmail] = useState('')
   const [guestWhatsApp, setGuestWhatsApp] = useState('')
   const [handoverMode, setHandoverMode] = useState('Drop off at Jaipur store')
+  const [pickupAddress, setPickupAddress] = useState('')
+  const [pickupDate, setPickupDate] = useState(getTodayIso)
+  const [pickupTime, setPickupTime] = useState(PICKUP_TIME_SLOTS[0])
   const [garmentNote, setGarmentNote] = useState('')
   const [orderRef, setOrderRef] = useState('')
   const [paymentId, setPaymentId] = useState<string | null>(null)
@@ -60,14 +79,23 @@ export function CartPage({ onNavigate }: CartPageProps) {
     onNavigate('/service-packages')
   }
 
+  const isPickupSelected = handoverMode === 'Arrange a pick-up'
+
   const saveOrderToDb = (code: string) => {
+    const handoverSummary = isPickupSelected
+      ? `${handoverMode} · ${pickupDate} (${pickupTime})`
+      : handoverMode
+    const combinedNote = isPickupSelected
+      ? `Pick-up Address: ${pickupAddress.trim()}${garmentNote.trim() ? ` | Note: ${garmentNote.trim()}` : ''}`
+      : garmentNote.trim()
+
     createServicePackageOrder({
       order_ref: code,
       guest_name: guestName,
       guest_email: guestEmail,
       guest_whatsapp: guestWhatsApp,
-      handover_mode: handoverMode,
-      garment_note: garmentNote,
+      handover_mode: handoverSummary,
+      garment_note: combinedNote,
       items: items.map((c) => ({
         id: c.id,
         name: `${c.number} ${c.name}`,
@@ -339,6 +367,70 @@ export function CartPage({ onNavigate }: CartPageProps) {
                     ))}
                   </select>
                 </div>
+
+                {isPickupSelected && (
+                  <>
+                    <div className="giftcard-field">
+                      <label
+                        htmlFor="cart-pickup-address"
+                        className="giftcard-field-label"
+                      >
+                        PICK-UP ADDRESS *
+                      </label>
+                      <textarea
+                        id="cart-pickup-address"
+                        rows={2}
+                        required
+                        placeholder="House / Flat no., Street, Area, Landmark, Pincode"
+                        className="giftcard-underline-textarea"
+                        value={pickupAddress}
+                        onChange={(e) => setPickupAddress(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="services-modal-row">
+                      <div className="giftcard-field">
+                        <label
+                          htmlFor="cart-pickup-date"
+                          className="giftcard-field-label"
+                        >
+                          PREFERRED DATE *
+                        </label>
+                        <input
+                          id="cart-pickup-date"
+                          type="date"
+                          required
+                          min={getTodayIso()}
+                          className="giftcard-underline-input"
+                          value={pickupDate}
+                          onChange={(e) => setPickupDate(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="giftcard-field">
+                        <label
+                          htmlFor="cart-pickup-time"
+                          className="giftcard-field-label"
+                        >
+                          PREFERRED TIME *
+                        </label>
+                        <select
+                          id="cart-pickup-time"
+                          required
+                          className="giftcard-underline-input"
+                          value={pickupTime}
+                          onChange={(e) => setPickupTime(e.target.value)}
+                        >
+                          {PICKUP_TIME_SLOTS.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div className="giftcard-field">
                   <label htmlFor="cart-note" className="giftcard-field-label">

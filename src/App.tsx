@@ -148,7 +148,10 @@ function App() {
           titleLight="ONE OF"
           titleThin="A KIND"
           subtitle="Limited Editions"
-          description="Singular handcrafted textiles and studio pieces — coming soon."
+          subtitleExtra="Things we find along the way."
+          description={
+            'Collected from different corners, people, workshops and markets.\nArt, textiles, objects, books, jewellery and everything in between, each with a story.\nA growing collection of interesting finds.\nWhen it’s gone, it’s gone.'
+          }
         />
       )
     }

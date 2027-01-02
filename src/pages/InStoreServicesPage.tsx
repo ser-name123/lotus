@@ -1,7 +1,53 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { createAppointment, fetchInStoreServices } from '../lib/db'
+import {
+  createAppointment,
+  fetchBookedAppointmentSlots,
+  fetchInStoreServices,
+} from '../lib/db'
+
+const ALL_TIME_SLOTS = [
+  '11:00 AM - 1:00 PM',
+  '1:00 PM - 3:00 PM',
+  '3:00 PM - 5:00 PM',
+  '5:00 PM - 7:00 PM',
+]
+
+const BOOKED_SLOTS_KEY = 'lv_booked_appointment_counts_v2'
+
+function getLocalBookedCounts(
+  serviceNumber: string,
+  date: string,
+): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(BOOKED_SLOTS_KEY)
+    if (!raw) return {}
+    const map = JSON.parse(raw) as Record<string, Record<string, number>>
+    return map[`${serviceNumber}__${date}`] ?? {}
+  } catch {
+    return {}
+  }
+}
+
+function incrementLocalBookedCount(
+  serviceNumber: string,
+  date: string,
+  slot: string,
+) {
+  try {
+    const raw = window.localStorage.getItem(BOOKED_SLOTS_KEY)
+    const map = raw
+      ? (JSON.parse(raw) as Record<string, Record<string, number>>)
+      : {}
+    const key = `${serviceNumber}__${date}`
+    const prev = map[key] ?? {}
+    map[key] = { ...prev, [slot]: (prev[slot] ?? 0) + 1 }
+    window.localStorage.setItem(BOOKED_SLOTS_KEY, JSON.stringify(map))
+  } catch {
+    // ignore
+  }
+}
 
 type ServiceActionType = 'appointment' | 'route' | 'mailto' | 'note'
 
@@ -13,6 +59,10 @@ interface ServiceItem {
   actionType: ServiceActionType
   route?: string
   mailto?: string
+  timeSlots?: string[]
+  maxGuestsPerSlot?: number
+  slotCapacities?: Record<string, number>
+  blockedDates?: string[]
 }
 
 const SERVICES: ServiceItem[] = [
@@ -20,9 +70,9 @@ const SERVICES: ServiceItem[] = [
     number: '01',
     title: 'PERSONALISE / CUSTOMISE',
     bullets: [
-      '- Hand embroidery: your name, a flower, a small motif or something beautiful',
-      '- On Lotus Veda or any garment of your own, even a sneaker',
-      '- In store : Wednesday and Saturday, 3pm-5pm',
+      '• Hand embroider your name, a flower, a small motif or something beautiful from our design book.',
+      '• On Lotus Veda or any garment of your own, even a sneaker',
+      '• In store : Wednesday and Saturday, 3pm-5pm',
     ],
     ctaLabel: 'CLICK HERE TO BOOK AN APPOINTMENT',
     actionType: 'appointment',
@@ -31,12 +81,12 @@ const SERVICES: ServiceItem[] = [
     number: '02',
     title: 'REFRESH / REPAIR',
     bullets: [
-      '- Bring your Lotus Veda piece back to us, anytime',
-      '- Mending, re-stitching, small fixes',
-      '- A fresh finish, with a little added value',
-      '- Choose your package: ask the store team',
+      '• Bring your Lotus Veda piece back to us, anytime',
+      '• Mending, re-stitching, small fixes',
+      '• A fresh finish, with a little added value',
+      '• Choose your package.',
     ],
-    ctaLabel: 'CLICK HERE FOR MORE INFORMATION',
+    ctaLabel: 'CLICK HERE TO CHOOSE YOUR PACKAGE',
     actionType: 'route',
     route: '/service-packages',
   },
@@ -44,10 +94,9 @@ const SERVICES: ServiceItem[] = [
     number: '03',
     title: 'PERSONAL SHOPPER',
     bullets: [
-      '- With our dedicated Personal Shopper',
-      '- Personal advice to help you complete your Lotus Veda look',
-      '- One-to-one time in the store',
-      '- Meet the founder, hear the story, have some chai together',
+      '• Shop with our dedicated Personal Shopper',
+      '• Personal advice to help you complete your Lotus Veda look',
+      '• One-to-one time in the store',
     ],
     ctaLabel: 'CLICK HERE TO BOOK AN APPOINTMENT',
     actionType: 'appointment',
@@ -56,9 +105,9 @@ const SERVICES: ServiceItem[] = [
     number: '04',
     title: 'RESERVE IN STORE',
     bullets: [
-      '- With no obligation to purchase, you can book and reserve one or more products in a Lotus Veda store',
-      "- We'll hold the pieces for a day",
-      '- Take your time to decide',
+      '• With no obligation to purchase, you can book and reserve one or more products in a Lotus Veda store',
+      "• We'll hold the pieces for a day",
+      '• Take your time to decide',
     ],
     ctaLabel: 'ASK THE STORE TEAM FOR MORE INFORMATION',
     actionType: 'note',
@@ -67,11 +116,11 @@ const SERVICES: ServiceItem[] = [
     number: '05',
     title: 'CO-CREATION',
     bullets: [
-      '- Design a piece together with us',
-      '- Choose fabric, colour and print',
-      '- Your design will be crafted in our Lotus Veda silhouette',
-      '- A limited, one-of-its-kind piece',
-      '- Made slowly, by hand',
+      '• Design a piece together with us',
+      '• Choose fabric, colour and print',
+      '• Your design will be crafted in our Lotus Veda silhouette',
+      '• A limited, one-of-its-kind piece',
+      '• Made slowly, by hand',
     ],
     ctaLabel: 'CLICK HERE TO BOOK AN APPOINTMENT',
     actionType: 'appointment',
@@ -79,7 +128,10 @@ const SERVICES: ServiceItem[] = [
   {
     number: '06',
     title: 'GIFT CARDS',
-    bullets: ['- Give the gift of choosing', '- Available on request'],
+    bullets: [
+      '• Give the gift of choosing',
+      '• Available in store on request or buy on this website',
+    ],
     ctaLabel: 'SHOP HERE',
     actionType: 'route',
     route: '/shop',
@@ -88,10 +140,10 @@ const SERVICES: ServiceItem[] = [
     number: '07',
     title: 'GIFT PACK',
     bullets: [
-      '- Handwoven pieces, thoughtfully wrapped to gift your loved ones',
-      '- Choose a piece, we pack it with care',
-      '- A handwritten note, if you like',
-      '- Shipped on request',
+      '• Handwoven pieces, thoughtfully wrapped to gift your loved ones',
+      '• Choose a piece, we pack it with care',
+      '• Shipped on request',
+      '• A handwritten note, if you like',
     ],
     ctaLabel: 'ASK THE STORE TEAM FOR MORE INFORMATION',
     actionType: 'note',
@@ -100,8 +152,8 @@ const SERVICES: ServiceItem[] = [
     number: '08',
     title: 'TOURIST SHIPPING',
     bullets: [
-      '- We pack and ship your purchase to your doorstep, worldwide',
-      '- No luggage worry',
+      '• We pack and ship your purchase to your doorstep, worldwide',
+      '• No luggage worry',
     ],
     ctaLabel: 'ASK THE STORE TEAM FOR MORE INFORMATION',
     actionType: 'note',
@@ -110,10 +162,10 @@ const SERVICES: ServiceItem[] = [
     number: '09',
     title: 'PRIVATE SHOPPING',
     bullets: [
-      '- Small groups, with the store just for you',
-      '- Private viewings, closed-door and off-hours bookings, with arranged quiet fitting rooms',
-      '- Guided through the collection by our personal shopper',
-      '- Book a time and slot with our team',
+      '• Small groups, with the store just for you',
+      '• Private viewings, closed-door and off-hours bookings, with arranged quiet fitting rooms',
+      '• Guided through the collection by our personal shopper',
+      '• Book a time and slot with our team',
     ],
     ctaLabel: 'CLICK HERE TO BOOK AN APPOINTMENT',
     actionType: 'appointment',
@@ -122,9 +174,9 @@ const SERVICES: ServiceItem[] = [
     number: '10',
     title: 'PRIVATE PREVIEWS AND EARLY ACCESS',
     bullets: [
-      '- Private previews for new collections',
-      '- Early access to workshops, for our loyal customers',
-      '- Ask the store team to be on the list',
+      '• Private previews for new collections',
+      '• Early access to workshops, for our loyal customers',
+      '• Ask the store team to be on the list',
     ],
     ctaLabel: 'SEND A REQUEST',
     actionType: 'appointment',
@@ -133,8 +185,7 @@ const SERVICES: ServiceItem[] = [
     number: '11',
     title: 'CONCIERGE FOR LOCAL DELIVERIES',
     bullets: [
-      '- Choose in store, we deliver to your hotel or home in Jaipur',
-      '- Ask the store team to arrange',
+      '• Choose in store, we deliver to your hotel or home in Jaipur',
     ],
     ctaLabel: 'ASK THE STORE TEAM TO ARRANGE',
     actionType: 'note',
@@ -143,14 +194,15 @@ const SERVICES: ServiceItem[] = [
     number: '12',
     title: 'HOST YOUR EVENT WITH US',
     bullets: [
-      '- Our store space for artists and makers to host workshops, talks and small events',
-      '- Intimate settings, a few guests at a time',
-      '- Events are chosen by us, to suit the spirit of Lotus Veda',
-      '- Discuss your idea with us',
+      '• Our store is a space for artists and makers to host workshops, talks and small events',
+      '• Music, yoga, book readings, meditation and more are all welcome',
+      '• Gatherings are intimate, with just a few guests at a time',
+      '• We curate events that feel true to Lotus Veda',
+      '• Have an idea? Discuss it with us and host your event',
     ],
     ctaLabel: 'MAIL YOUR IDEA',
     actionType: 'mailto',
-    mailto: 'mailto:lotus.veda@yahoo.com?subject=Host%20Your%20Event%20With%20Lotus%20Veda',
+    mailto: 'mailto:collaborations@lotusveda.in?subject=Host%20Your%20Event%20With%20Lotus%20Veda',
   },
 ]
 
@@ -173,12 +225,69 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
     null,
   )
   const [guestName, setGuestName] = useState('')
-  const [guestContact, setGuestContact] = useState('')
+  const [guestPhone, setGuestPhone] = useState('')
+  const [guestEmail, setGuestEmail] = useState('')
   const [preferredDate, setPreferredDate] = useState(getTodayIso)
-  const [preferredSlot, setPreferredSlot] = useState('3:00 PM - 5:00 PM')
+  const [preferredSlot, setPreferredSlot] = useState(ALL_TIME_SLOTS[0])
+  const [bookedCounts, setBookedCounts] = useState<Record<string, number>>({})
+  const [confirmedSlot, setConfirmedSlot] = useState('')
   const [guestNote, setGuestNote] = useState('')
   const [enquirySubmitted, setEnquirySubmitted] = useState(false)
   const [showTopBtn, setShowTopBtn] = useState(false)
+
+  const serviceSlots =
+    selectedService?.timeSlots && selectedService.timeSlots.length > 0
+      ? selectedService.timeSlots
+      : ALL_TIME_SLOTS
+  const getSlotCapacity = (slot: string) =>
+    Math.max(
+      1,
+      selectedService?.slotCapacities?.[slot] ??
+        selectedService?.maxGuestsPerSlot ??
+        1,
+    )
+  const isDateBlocked = Boolean(
+    selectedService?.blockedDates?.includes(preferredDate),
+  )
+
+  const availableSlots = isDateBlocked
+    ? []
+    : serviceSlots.filter(
+        (slot) => (bookedCounts[slot] ?? 0) < getSlotCapacity(slot),
+      )
+
+  useEffect(() => {
+    if (!selectedService) {
+      setBookedCounts({})
+      return
+    }
+    let cancelled = false
+    const localCounts = getLocalBookedCounts(
+      selectedService.number,
+      preferredDate,
+    )
+    setBookedCounts(localCounts)
+
+    fetchBookedAppointmentSlots(selectedService.number, preferredDate).then(
+      (dbCounts) => {
+        if (cancelled) return
+        if (dbCounts) {
+          setBookedCounts(dbCounts)
+        }
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [selectedService, preferredDate])
+
+  useEffect(() => {
+    if (availableSlots.length === 0) {
+      setPreferredSlot('')
+    } else if (!availableSlots.includes(preferredSlot)) {
+      setPreferredSlot(availableSlots[0])
+    }
+  }, [bookedCounts, preferredSlot, selectedService, preferredDate])
 
   useEffect(() => {
     fetchInStoreServices().then((rows) => {
@@ -192,6 +301,13 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
           actionType: r.action_type,
           route: r.action_type === 'route' ? r.action_target : undefined,
           mailto: r.action_type === 'mailto' ? r.action_target : undefined,
+          timeSlots:
+            r.time_slots && r.time_slots.length > 0
+              ? r.time_slots
+              : ALL_TIME_SLOTS,
+          maxGuestsPerSlot: r.max_guests_per_slot ?? 1,
+          slotCapacities: r.slot_capacities ?? {},
+          blockedDates: r.blocked_dates ?? [],
         })),
       )
     })
@@ -227,9 +343,10 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
     setSelectedService(null)
     setEnquirySubmitted(false)
     setGuestName('')
-    setGuestContact('')
+    setGuestPhone('')
+    setGuestEmail('')
     setPreferredDate(getTodayIso())
-    setPreferredSlot('3:00 PM - 5:00 PM')
+    setPreferredSlot(ALL_TIME_SLOTS[0])
     setGuestNote('')
   }
 
@@ -246,17 +363,27 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
 
   const handleEnquirySubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (selectedService) {
-      createAppointment({
-        service_number: selectedService.number,
-        service_title: selectedService.title,
-        guest_name: guestName,
-        guest_contact: guestContact,
-        preferred_date: preferredDate,
-        preferred_slot: preferredSlot,
-        note: guestNote,
-      }).catch(() => {})
-    }
+    if (!selectedService || !preferredSlot) return
+    const bookedSlotNow = preferredSlot
+    setConfirmedSlot(bookedSlotNow)
+    incrementLocalBookedCount(
+      selectedService.number,
+      preferredDate,
+      bookedSlotNow,
+    )
+    setBookedCounts((prev) => ({
+      ...prev,
+      [bookedSlotNow]: (prev[bookedSlotNow] ?? 0) + 1,
+    }))
+    createAppointment({
+      service_number: selectedService.number,
+      service_title: selectedService.title,
+      guest_name: guestName,
+      guest_contact: `${guestPhone.trim()} · ${guestEmail.trim()}`,
+      preferred_date: preferredDate,
+      preferred_slot: bookedSlotNow,
+      note: guestNote,
+    }).catch(() => {})
     setEnquirySubmitted(true)
   }
 
@@ -403,7 +530,7 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
                   <p>
                     Thank you, {guestName}. Our Jaipur store team will confirm
                     your slot for {selectedService.title.toLowerCase()} on{' '}
-                    {preferredDate} ({preferredSlot}) shortly.
+                    {preferredDate} ({confirmedSlot || preferredSlot}) shortly.
                   </p>
                 </div>
               ) : (
@@ -425,21 +552,41 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
                     />
                   </div>
 
-                  <div className="giftcard-field">
-                    <label
-                      htmlFor="svc-contact"
-                      className="giftcard-field-label"
-                    >
-                      PHONE OR EMAIL *
-                    </label>
-                    <input
-                      id="svc-contact"
-                      type="text"
-                      required
-                      className="giftcard-underline-input"
-                      value={guestContact}
-                      onChange={(e) => setGuestContact(e.target.value)}
-                    />
+                  <div className="services-modal-row">
+                    <div className="giftcard-field">
+                      <label
+                        htmlFor="svc-phone"
+                        className="giftcard-field-label"
+                      >
+                        MOBILE NUMBER *
+                      </label>
+                      <input
+                        id="svc-phone"
+                        type="tel"
+                        required
+                        placeholder="+91"
+                        className="giftcard-underline-input"
+                        value={guestPhone}
+                        onChange={(e) => setGuestPhone(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="giftcard-field">
+                      <label
+                        htmlFor="svc-email"
+                        className="giftcard-field-label"
+                      >
+                        EMAIL ADDRESS *
+                      </label>
+                      <input
+                        id="svc-email"
+                        type="email"
+                        required
+                        className="giftcard-underline-input"
+                        value={guestEmail}
+                        onChange={(e) => setGuestEmail(e.target.value)}
+                      />
+                    </div>
                   </div>
 
                   <div className="services-modal-row">
@@ -472,20 +619,22 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
                         id="svc-slot"
                         className="giftcard-underline-input"
                         value={preferredSlot}
+                        disabled={availableSlots.length === 0}
                         onChange={(e) => setPreferredSlot(e.target.value)}
                       >
-                        <option value="11:00 AM - 1:00 PM">
-                          11:00 AM - 1:00 PM
-                        </option>
-                        <option value="1:00 PM - 3:00 PM">
-                          1:00 PM - 3:00 PM
-                        </option>
-                        <option value="3:00 PM - 5:00 PM">
-                          3:00 PM - 5:00 PM
-                        </option>
-                        <option value="5:00 PM - 7:00 PM">
-                          5:00 PM - 7:00 PM
-                        </option>
+                        {availableSlots.length === 0 ? (
+                          <option value="">
+                            {isDateBlocked
+                              ? 'Date unavailable — pick another date'
+                              : 'All slots booked — pick another date'}
+                          </option>
+                        ) : (
+                          availableSlots.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
                   </div>
@@ -503,27 +652,17 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
                     />
                   </div>
 
-                  <button type="submit" className="giftcard-add-btn">
-                    CONFIRM APPOINTMENT REQUEST
+                  <button
+                    type="submit"
+                    className="giftcard-add-btn"
+                    disabled={availableSlots.length === 0}
+                  >
+                    {availableSlots.length === 0
+                      ? 'NO SLOTS AVAILABLE ON THIS DATE'
+                      : 'CONFIRM APPOINTMENT REQUEST'}
                   </button>
                 </form>
               )}
-
-              <div className="services-modal-contact">
-                <p>
-                  Or reach the Jaipur store directly:{' '}
-                  <a href="tel:+919897670989" className="store-contact-link">
-                    +91 9897670989
-                  </a>{' '}
-                  ·{' '}
-                  <a
-                    href="mailto:lotus.veda@yahoo.com"
-                    className="store-contact-link"
-                  >
-                    lotus.veda@yahoo.com
-                  </a>
-                </p>
-              </div>
             </article>
           </div>,
           document.body,

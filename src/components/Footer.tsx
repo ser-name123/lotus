@@ -16,7 +16,7 @@ const DEFAULT_FOOTER_CONFIG: FooterConfig = {
       external: true,
       visible: true,
     },
-    { label: 'CONNECT', href: '/connect', external: false, visible: true },
+    { label: 'CONTACT US', href: '/connect', external: false, visible: true },
   ],
 }
 

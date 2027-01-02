@@ -51,27 +51,30 @@ export function ConversationArticlePage({
         >
           <span className="store-meta-light">LOTUS VEDA</span>
           <span className="store-meta-regular">
-            journal | Stories | Documentation
+            Journal | Stories | Documentation
           </span>
         </div>
       </section>
 
       {/* Article Container */}
       <article className="article-container">
-        <div className="article-header-row" data-reveal>
-          <div>
-            <h2 className="article-title">{post?.title || 'WEBSITE'}</h2>
-            <p className="article-date">{post?.publish_date || '22.12.26'}</p>
-          </div>
+        <div className="article-header-grid" data-reveal>
+          <div className="article-header-spacer" aria-hidden="true" />
+          <div className="article-header-row">
+            <div>
+              <h2 className="article-title">{post?.title || 'WEBSITE'}</h2>
+              <p className="article-date">{post?.publish_date || '22.12.26'}</p>
+            </div>
 
-          <a
-            href="/conversations"
-            className="register-back-link"
-            data-text="BACK TO CONVERSATIONS"
-            onClick={handleBack}
-          >
-            BACK TO CONVERSATIONS
-          </a>
+            <a
+              href="/conversations"
+              className="register-back-link"
+              data-text="BACK TO CONVERSATIONS"
+              onClick={handleBack}
+            >
+              BACK TO CONVERSATIONS
+            </a>
+          </div>
         </div>
 
         <div className="article-body-grid">
@@ -146,7 +149,9 @@ export function ConversationArticlePage({
                   We are not a brand that talks from far away. We are the people
                   you meet at the store. We like sitting with you, having chai
                   and hearing your stories. And if you like something, you buy
-                  it. That is all.
+                  it.
+                  <br />
+                  That is all.
                 </p>
 
                 <div className="article-closing-row">

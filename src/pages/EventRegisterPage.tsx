@@ -41,9 +41,13 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
   const [maxSeatsPerSession, setMaxSeatsPerSession] = useState(
     TOTAL_SEATS_PER_SESSION,
   )
+  const [sessionCapacities, setSessionCapacities] = useState<
+    Record<string, number>
+  >({})
   const pageRef = useScrollReveal<HTMLElement>()
 
   const [selectedSession, setSelectedSession] = useState(event.sessions[0])
+  const [confirmedSession, setConfirmedSession] = useState('')
   const [bookedBySession, setBookedBySession] = useState<Record<string, number>>(
     () => loadBookedCounts(slug),
   )
@@ -90,14 +94,29 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
             : fallback.description,
       })
       setMaxSeatsPerSession(match.max_seats || TOTAL_SEATS_PER_SESSION)
+      setSessionCapacities(match.session_capacities ?? {})
       setSelectedSession(sessions[0])
     })
   }, [slug])
 
-  const bookedCount = bookedBySession[selectedSession] ?? 0
-  const availableSeats = Math.max(0, maxSeatsPerSession - bookedCount)
+  const getSessionCapacity = (session: string) =>
+    Math.max(1, sessionCapacities[session] ?? maxSeatsPerSession)
+
+  const availableSessions = event.sessions.filter(
+    (s) => (bookedBySession[s] ?? 0) < getSessionCapacity(s),
+  )
+
+  const bookedCount = selectedSession
+    ? (bookedBySession[selectedSession] ?? 0)
+    : 0
+  const selectedSessionCap = selectedSession
+    ? getSessionCapacity(selectedSession)
+    : maxSeatsPerSession
+  const availableSeats = selectedSession
+    ? Math.max(0, selectedSessionCap - bookedCount)
+    : 0
   const maxSelectable = Math.min(6, availableSeats)
-  const isSoldOut = availableSeats === 0
+  const isSoldOut = availableSessions.length === 0 || availableSeats === 0
   const totalAmount = event.priceInr * seats
 
   useEffect(() => {
@@ -105,6 +124,14 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
       if (dbSeats) setBookedBySession(dbSeats)
     })
   }, [slug])
+
+  useEffect(() => {
+    if (availableSessions.length === 0) {
+      if (selectedSession !== '') setSelectedSession('')
+    } else if (!availableSessions.includes(selectedSession)) {
+      setSelectedSession(availableSessions[0])
+    }
+  }, [availableSessions, selectedSession])
 
   useEffect(() => {
     if (availableSeats > 0 && seats > maxSelectable) {
@@ -142,6 +169,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
       payment_reference: rzpPaymentId || '',
     }).catch(() => {})
     setLastBookedSeats(seats)
+    setConfirmedSession(selectedSession)
     setPaymentId(rzpPaymentId ?? null)
     const code = `LV-${Math.floor(100000 + Math.random() * 900000)}`
     setSubmittedRef(code)
@@ -237,19 +265,17 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                   setSelectedSession(e.target.value)
                   setSubmittedRef(null)
                 }}
-                disabled={Boolean(submittedRef)}
+                disabled={Boolean(submittedRef) || availableSessions.length === 0}
               >
-                {event.sessions.map((session) => {
-                  const left = Math.max(
-                    0,
-                    TOTAL_SEATS_PER_SESSION - (bookedBySession[session] ?? 0),
-                  )
-                  return (
+                {availableSessions.length === 0 ? (
+                  <option value="">All sessions booked</option>
+                ) : (
+                  availableSessions.map((session) => (
                     <option key={session} value={session}>
-                      {left === 0 ? `${session} (Sold Out)` : session}
+                      {session}
                     </option>
-                  )
-                })}
+                  ))
+                )}
               </select>
             </div>
 
@@ -294,7 +320,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
                 disabled={isSoldOut}
                 onClick={() => setShowForm(true)}
               >
-                {isSoldOut ? 'BOOKING CLOSED (10/10 BOOKED)' : 'REGISTER NOW'}
+                {isSoldOut ? 'BOOKING CLOSED' : 'REGISTER NOW'}
               </button>
             )}
           </div>
@@ -398,7 +424,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
               <p className="register-confirmation-text">
                 Thank you, {attendeeName}. We have reserved {lastBookedSeats}{' '}
                 {lastBookedSeats === 1 ? 'seat' : 'seats'} for{' '}
-                <strong>{selectedSession}</strong>. Confirmation details will be
+                <strong>{confirmedSession || selectedSession}</strong>. Confirmation details will be
                 sent to {attendeeEmail}.
               </p>
               {availableSeats > 0 && (

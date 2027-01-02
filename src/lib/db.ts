@@ -15,6 +15,7 @@ export interface DbEvent {
   date_range: string
   time_range: string
   sessions: string[]
+  session_capacities?: Record<string, number>
   duration: string
   venue: string
   what_to_bring: string
@@ -68,6 +69,18 @@ export interface DbServicePackageOrder {
   created_at: string
 }
 
+export interface DbRepairEnquiry {
+  id: string
+  enquiry_ref: string
+  guest_name: string
+  guest_email: string
+  guest_mobile: string
+  photo_urls: string[]
+  comment: string
+  status: 'pending' | 'quoted' | 'in_progress' | 'completed' | 'cancelled'
+  created_at: string
+}
+
 export interface DbGiftCardOrder {
   id: string
   reference_code: string
@@ -104,6 +117,10 @@ export interface DbInStoreService {
   cta_label: string
   action_type: 'appointment' | 'route' | 'mailto' | 'note'
   action_target: string
+  time_slots?: string[]
+  max_guests_per_slot?: number
+  slot_capacities?: Record<string, number>
+  blocked_dates?: string[]
   sort_order: number
 }
 
@@ -207,6 +224,23 @@ export async function fetchEventBookedSeats(
   const map: Record<string, number> = {}
   for (const row of data as Array<{ session_label: string; booked_seats: number }>) {
     map[row.session_label] = Number(row.booked_seats) || 0
+  }
+  return map
+}
+
+export async function fetchBookedAppointmentSlots(
+  serviceNumber: string,
+  preferredDate: string,
+): Promise<Record<string, number> | null> {
+  if (!isSupabaseConfigured || !supabase) return null
+  const { data, error } = await supabase.rpc('get_booked_appointment_slots', {
+    p_service_number: serviceNumber,
+    p_preferred_date: preferredDate,
+  })
+  if (error || !data) return null
+  const map: Record<string, number> = {}
+  for (const row of data as Array<{ preferred_slot: string; booked_count: number }>) {
+    map[row.preferred_slot] = Number(row.booked_count) || 0
   }
   return map
 }
@@ -599,4 +633,65 @@ export async function adminUploadMedia(
   if (error) throw new Error(error.message)
   const { data } = supabase.storage.from('media').getPublicUrl(filePath)
   return data.publicUrl
+}
+
+export async function uploadRepairEnquiryPhoto(file: File): Promise<string> {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('Supabase not configured')
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+  const filePath = `repair-enquiries/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  const { error } = await supabase.storage
+    .from('media')
+    .upload(filePath, file, { upsert: false })
+  if (error) throw new Error(error.message)
+  const { data } = supabase.storage.from('media').getPublicUrl(filePath)
+  return data.publicUrl
+}
+
+export async function createRepairEnquiry(payload: {
+  enquiry_ref: string
+  guest_name: string
+  guest_email: string
+  guest_mobile: string
+  photo_urls: string[]
+  comment: string
+}): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false
+  const { error } = await supabase.from('repair_enquiries').insert({
+    ...payload,
+    status: 'pending',
+  })
+  return !error
+}
+
+export async function adminFetchRepairEnquiries(): Promise<DbRepairEnquiry[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('repair_enquiries')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (error || !data) return []
+  return data as DbRepairEnquiry[]
+}
+
+export async function adminUpdateRepairEnquiryStatus(
+  id: string,
+  status: DbRepairEnquiry['status'],
+) {
+  if (!supabase) throw new Error('Supabase not configured')
+  const { error } = await supabase
+    .from('repair_enquiries')
+    .update({ status })
+    .eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+export async function adminDeleteRepairEnquiry(id: string) {
+  if (!supabase) throw new Error('Supabase not configured')
+  const { error } = await supabase
+    .from('repair_enquiries')
+    .delete()
+    .eq('id', id)
+  if (error) throw new Error(error.message)
 }

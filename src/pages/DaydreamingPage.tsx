@@ -67,7 +67,7 @@ export function DaydreamingPage({ onNavigate }: DaydreamingPageProps) {
         >
           <span className="store-meta-light">LOTUS VEDA</span>
           <span className="store-meta-regular">
-            journal | Stories | Documentation
+            Journal | Stories | Documentation
           </span>
         </div>
       </section>

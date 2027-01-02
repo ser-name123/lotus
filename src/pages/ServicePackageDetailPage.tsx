@@ -6,7 +6,7 @@ import {
 } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCart } from '../context/CartContext'
-import { fetchServicePackages, fetchSiteSettings } from '../lib/db'
+import { fetchServicePackages } from '../lib/db'
 import {
   DEFAULT_SERVICE_PACKAGES,
   mapDbServicePackage,
@@ -28,7 +28,6 @@ export function ServicePackageDetailPage({
   const [packages, setPackages] = useState<ServicePackageItem[]>(
     DEFAULT_SERVICE_PACKAGES,
   )
-  const [contactEmail, setContactEmail] = useState('lotus.veda@yahoo.com')
   const [quantity, setQuantity] = useState(1)
   const [addedCount, setAddedCount] = useState<number | null>(null)
 
@@ -41,9 +40,6 @@ export function ServicePackageDetailPage({
     fetchServicePackages().then((rows) => {
       if (!rows) return
       setPackages(rows.filter((r) => r.is_active).map(mapDbServicePackage))
-    })
-    fetchSiteSettings().then((settings) => {
-      if (settings?.email) setContactEmail(settings.email)
     })
   }, [])
 
@@ -76,10 +72,6 @@ export function ServicePackageDetailPage({
     )
     setAddedCount(quantity)
   }
-
-  const enquireHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
-    `Enquiry: ${pkg.number} ${pkg.name} — Lotus Veda Garment Care`,
-  )}`
 
   return (
     <main className="packages-page" ref={pageRef}>
@@ -219,13 +211,6 @@ export function ServicePackageDetailPage({
                 </button>
               </div>
             )}
-
-            <a
-              href={enquireHref}
-              className="package-add-btn package-enquire-btn package-detail-enquire"
-            >
-              ENQUIRE NOW
-            </a>
           </div>
         </aside>
       </section>

@@ -19,15 +19,18 @@ import {
   adminDeleteEvent,
   adminDeleteJournalPost,
   adminDeletePerson,
+  adminDeleteRepairEnquiry,
   adminFetchAppointments,
   adminFetchGiftCards,
   adminFetchRegistrations,
+  adminFetchRepairEnquiries,
   adminFetchServiceOrders,
   adminSavePaymentSettings,
   adminSaveSiteSettings,
   adminUpdateAppointmentStatus,
   adminUpdateGiftCardStatus,
   adminUpdateRegistrationStatus,
+  adminUpdateRepairEnquiryStatus,
   adminUpdateServiceOrderStatus,
   adminUploadMedia,
   adminUpsertAboutPhoto,
@@ -56,6 +59,7 @@ import {
   type DbInStoreService,
   type DbJournalPost,
   type DbPerson,
+  type DbRepairEnquiry,
   type DbServicePackage,
   type DbServicePackageOrder,
   type DbSiteSettings,
@@ -178,7 +182,7 @@ const DEFAULT_FOOTER_CONFIG: FooterConfig = {
       external: true,
       visible: true,
     },
-    { label: 'CONNECT', href: '/connect', external: false, visible: true },
+    { label: 'CONTACT US', href: '/connect', external: false, visible: true },
   ],
 }
 
@@ -242,7 +246,9 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
   const [eventsTab, setEventsTab] = useState<'catalog' | 'registrations'>(
     'catalog',
   )
-  const [servicesTab, setServicesTab] = useState<'orders' | 'catalog'>('orders')
+  const [servicesTab, setServicesTab] = useState<
+    'orders' | 'enquiries' | 'catalog'
+  >('orders')
   const [appointmentsTab, setAppointmentsTab] = useState<
     'requests' | 'directory'
   >('requests')
@@ -262,6 +268,7 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
   const [serviceOrders, setServiceOrders] = useState<DbServicePackageOrder[]>(
     [],
   )
+  const [repairEnquiries, setRepairEnquiries] = useState<DbRepairEnquiry[]>([])
   const [giftCards, setGiftCards] = useState<DbGiftCardOrder[]>([])
   const [appointments, setAppointments] = useState<DbAppointment[]>([])
   const [inStoreServices, setInStoreServices] = useState<DbInStoreService[]>([])
@@ -304,6 +311,10 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
     'row_1' | 'row_2' | 'row_3' | 'main'
   >('main')
   const [formImageUrl, setFormImageUrl] = useState('')
+  const [formSlotRows, setFormSlotRows] = useState<
+    Array<{ label: string; maxPeople: string }>
+  >([])
+  const [formBlockedDates, setFormBlockedDates] = useState('')
   const [formBody, setFormBody] = useState('')
 
   const loadAllDatabaseData = useCallback(async () => {
@@ -322,6 +333,7 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
         journal,
         settings,
         rzp,
+        repEnq,
       ] = await Promise.all([
         fetchEvents(),
         adminFetchRegistrations(),
@@ -335,12 +347,14 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
         fetchJournalPosts(),
         fetchSiteSettings(),
         hydrateRazorpayFromDb(),
+        adminFetchRepairEnquiries(),
       ])
 
       if (ev) setEvents(ev)
       setRegistrations(reg)
       if (pkgs) setServicePackages(pkgs)
       setServiceOrders(sOrders)
+      setRepairEnquiries(repEnq)
       setGiftCards(gCards)
       setAppointments(apts)
       if (iss) setInStoreServices(iss)
@@ -428,6 +442,21 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
       setFormTimeRange(it?.time_range || '')
       setFormImageUrl(it?.image_url || '/assets/event-upcoming-2.jpg')
       setFormBody(it?.description.join('\n\n') || '')
+      const defaultSessions =
+        it?.sessions && it.sessions.length > 0
+          ? it.sessions
+          : [
+              '14th January · 3:00 PM – 6:00 PM',
+              '15th January · 3:00 PM – 6:00 PM',
+            ]
+      const capMap = it?.session_capacities ?? {}
+      const fallbackCap = it?.max_seats ?? 10
+      setFormSlotRows(
+        defaultSessions.map((label) => ({
+          label,
+          maxPeople: String(capMap[label] ?? fallbackCap),
+        })),
+      )
     } else if (mode.type === 'package') {
       const it = mode.item
       setFormTitle(it?.name || '')
@@ -444,6 +473,24 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
           String(inStoreServices.length + 1).padStart(2, '0'),
       )
       setFormBody(it?.bullets.join('\n') || '')
+      const defaultSlots =
+        it?.time_slots && it.time_slots.length > 0
+          ? it.time_slots
+          : [
+              '11:00 AM - 1:00 PM',
+              '1:00 PM - 3:00 PM',
+              '3:00 PM - 5:00 PM',
+              '5:00 PM - 7:00 PM',
+            ]
+      const capMap = it?.slot_capacities ?? {}
+      const fallbackCap = it?.max_guests_per_slot ?? 1
+      setFormSlotRows(
+        defaultSlots.map((label) => ({
+          label,
+          maxPeople: String(capMap[label] ?? fallbackCap),
+        })),
+      )
+      setFormBlockedDates((it?.blocked_dates ?? []).join('\n'))
     } else if (mode.type === 'registration') {
       setFormTitle('')
       setFormSubtitle('')
@@ -527,6 +574,16 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, '')
+        const cleanRows = formSlotRows
+          .map((r) => ({
+            label: r.label.trim(),
+            maxPeople: Math.max(1, Number(r.maxPeople) || 1),
+          }))
+          .filter((r) => r.label.length > 0)
+        const sessionCapacities: Record<string, number> = {}
+        for (const r of cleanRows) {
+          sessionCapacities[r.label] = r.maxPeople
+        }
         await adminUpsertEvent({
           id: drawer.item?.id,
           slug,
@@ -536,6 +593,12 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
           price_inr: Number(formPrice) || 0,
           date_range: formDateRange.trim(),
           time_range: formTimeRange.trim(),
+          sessions:
+            cleanRows.length > 0
+              ? cleanRows.map((r) => r.label)
+              : drawer.item?.sessions ?? [],
+          session_capacities: sessionCapacities,
+          max_seats: cleanRows[0]?.maxPeople ?? drawer.item?.max_seats ?? 10,
           image_url: formImageUrl.trim() || '/assets/event-upcoming-2.jpg',
           description: formBody
             .split(/\n{2,}/)
@@ -568,6 +631,29 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
         })
         setToast('Service package saved to database.')
       } else if (drawer.type === 'in-store-service') {
+        const cleanRows = formSlotRows
+          .map((r) => ({
+            label: r.label.trim(),
+            maxPeople: Math.max(1, Number(r.maxPeople) || 1),
+          }))
+          .filter((r) => r.label.length > 0)
+        const finalRows =
+          cleanRows.length > 0
+            ? cleanRows
+            : [
+                { label: '11:00 AM - 1:00 PM', maxPeople: 1 },
+                { label: '1:00 PM - 3:00 PM', maxPeople: 1 },
+                { label: '3:00 PM - 5:00 PM', maxPeople: 1 },
+                { label: '5:00 PM - 7:00 PM', maxPeople: 1 },
+              ]
+        const slotCapacities: Record<string, number> = {}
+        for (const r of finalRows) {
+          slotCapacities[r.label] = r.maxPeople
+        }
+        const parsedBlocked = formBlockedDates
+          .split('\n')
+          .map((d) => d.trim())
+          .filter(Boolean)
         await adminUpsertInStoreService({
           display_number:
             drawer.item?.display_number ||
@@ -581,9 +667,13 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
             .filter(Boolean),
           action_type: drawer.item?.action_type || 'appointment',
           action_target: drawer.item?.action_target || '',
+          time_slots: finalRows.map((r) => r.label),
+          max_guests_per_slot: finalRows[0]?.maxPeople ?? 1,
+          slot_capacities: slotCapacities,
+          blocked_dates: parsedBlocked,
           sort_order: drawer.item?.sort_order ?? inStoreServices.length + 1,
         })
-        setToast('In-store service saved to database.')
+        setToast('In-store service & per-slot limits saved to database.')
       } else if (drawer.type === 'registration') {
         const seats = Math.max(1, Number(formTimeRange) || 1)
         const ok = await createEventRegistration({
@@ -1601,6 +1691,13 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
                   </button>
                   <button
                     type="button"
+                    className={`lv-admin-tab${servicesTab === 'enquiries' ? ' is-active' : ''}`}
+                    onClick={() => setServicesTab('enquiries')}
+                  >
+                    REPAIR ENQUIRIES ({repairEnquiries.length})
+                  </button>
+                  <button
+                    type="button"
                     className={`lv-admin-tab${servicesTab === 'catalog' ? ' is-active' : ''}`}
                     onClick={() => setServicesTab('catalog')}
                   >
@@ -1625,7 +1722,132 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
                 </div>
               </div>
 
-              {servicesTab === 'orders' ? (
+              {servicesTab === 'enquiries' ? (
+                <div className="lv-admin-table-wrap">
+                  <table className="lv-admin-table">
+                    <thead>
+                      <tr>
+                        <th>REF / DATE</th>
+                        <th>CUSTOMER</th>
+                        <th>PHOTOS</th>
+                        <th>COMMENT</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {repairEnquiries.length === 0 ? (
+                        <tr>
+                          <td colSpan={6}>
+                            No repair enquiries submitted yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        repairEnquiries.map((enq) => (
+                          <tr key={enq.id}>
+                            <td>
+                              <strong>{enq.enquiry_ref}</strong>
+                              <span className="lv-admin-cell-sub">
+                                {new Date(enq.created_at).toLocaleDateString(
+                                  'en-IN',
+                                )}
+                              </span>
+                            </td>
+                            <td>
+                              <strong>{enq.guest_name}</strong>
+                              <span className="lv-admin-cell-sub">
+                                {enq.guest_email}
+                              </span>
+                              <span className="lv-admin-cell-sub">
+                                {enq.guest_mobile}
+                              </span>
+                            </td>
+                            <td>
+                              {enq.photo_urls.length === 0 ? (
+                                <span className="lv-admin-cell-sub">
+                                  No photos
+                                </span>
+                              ) : (
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    flexWrap: 'wrap',
+                                    gap: '6px',
+                                  }}
+                                >
+                                  {enq.photo_urls.map((url, idx) => (
+                                    <a
+                                      key={url}
+                                      href={url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title={`View photo ${idx + 1}`}
+                                      style={{
+                                        display: 'block',
+                                        width: '44px',
+                                        height: '44px',
+                                        border: '1px solid rgba(0,0,0,0.2)',
+                                        overflow: 'hidden',
+                                      }}
+                                    >
+                                      <img
+                                        src={url}
+                                        alt={`Repair ${idx + 1}`}
+                                        style={{
+                                          width: '100%',
+                                          height: '100%',
+                                          objectFit: 'cover',
+                                          display: 'block',
+                                        }}
+                                      />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ maxWidth: '240px' }}>
+                              {enq.comment || '—'}
+                            </td>
+                            <td>
+                              <select
+                                className="lv-admin-input"
+                                value={enq.status}
+                                onChange={async (e) => {
+                                  await adminUpdateRepairEnquiryStatus(
+                                    enq.id,
+                                    e.target.value as DbRepairEnquiry['status'],
+                                  )
+                                  setToast('Repair enquiry status updated.')
+                                  loadAllDatabaseData()
+                                }}
+                              >
+                                <option value="pending">PENDING</option>
+                                <option value="quoted">QUOTED</option>
+                                <option value="in_progress">IN PROGRESS</option>
+                                <option value="completed">COMPLETED</option>
+                                <option value="cancelled">CANCELLED</option>
+                              </select>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="lv-admin-text-btn"
+                                onClick={async () => {
+                                  await adminDeleteRepairEnquiry(enq.id)
+                                  setToast('Repair enquiry deleted.')
+                                  loadAllDatabaseData()
+                                }}
+                              >
+                                DELETE
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              ) : servicesTab === 'orders' ? (
                 <div className="lv-admin-table-wrap">
                   <table className="lv-admin-table">
                     <thead>
@@ -1909,6 +2131,14 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
                       </span>
                       <h3 className="lv-admin-row-title">{svc.title}</h3>
                       <p className="lv-admin-cell-sub">{svc.cta_label}</p>
+                      {svc.action_type === 'appointment' && (
+                        <p className="lv-admin-cell-sub">
+                          {(svc.time_slots?.length ?? 4)} SLOTS ·{' '}
+                          {Object.values(svc.slot_capacities ?? {}).length > 0
+                            ? `${Math.min(...Object.values(svc.slot_capacities ?? {}))}–${Math.max(...Object.values(svc.slot_capacities ?? {}))} / SLOT`
+                            : `MAX ${svc.max_guests_per_slot ?? 1} / SLOT`}
+                        </p>
+                      )}
                       <button
                         type="button"
                         className="lv-admin-text-btn"
@@ -1916,7 +2146,9 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
                           openEditor({ type: 'in-store-service', item: svc })
                         }
                       >
-                        EDIT COPY
+                        {svc.action_type === 'appointment'
+                          ? 'EDIT SERVICE & SLOTS'
+                          : 'EDIT COPY'}
                       </button>
                     </div>
                   ))}
@@ -3526,6 +3758,133 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
                     onChange={(e) => setFormBody(e.target.value)}
                   />
                 </div>
+              )}
+
+              {(drawer.type === 'in-store-service' ||
+                drawer.type === 'event') && (
+                <>
+                  <div className="lv-admin-field">
+                    <label className="lv-admin-label">
+                      {drawer.type === 'event'
+                        ? 'EVENT SESSIONS & PEOPLE ALLOWED PER SLOT'
+                        : 'TIME SLOTS & PEOPLE ALLOWED PER SLOT'}
+                    </label>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr 84px 32px',
+                          gap: '8px',
+                          fontSize: '10px',
+                          letterSpacing: '0.08em',
+                          opacity: 0.65,
+                        }}
+                      >
+                        <span>
+                          {drawer.type === 'event'
+                            ? 'SESSION DATE & TIME'
+                            : 'SLOT TIME'}
+                        </span>
+                        <span>PEOPLE</span>
+                        <span />
+                      </div>
+                      {formSlotRows.map((row, idx) => (
+                        <div
+                          key={idx}
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 84px 32px',
+                            gap: '8px',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <input
+                            type="text"
+                            className="lv-admin-input"
+                            placeholder={
+                              drawer.type === 'event'
+                                ? '14th January · 3:00 PM – 6:00 PM'
+                                : '11:00 AM - 1:00 PM'
+                            }
+                            value={row.label}
+                            onChange={(e) => {
+                              const next = [...formSlotRows]
+                              next[idx] = { ...next[idx], label: e.target.value }
+                              setFormSlotRows(next)
+                            }}
+                          />
+                          <input
+                            type="number"
+                            min={1}
+                            max={100}
+                            className="lv-admin-input"
+                            value={row.maxPeople}
+                            onChange={(e) => {
+                              const next = [...formSlotRows]
+                              next[idx] = {
+                                ...next[idx],
+                                maxPeople: e.target.value,
+                              }
+                              setFormSlotRows(next)
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="lv-admin-btn"
+                            style={{ padding: '0', height: '36px' }}
+                            title="Remove slot"
+                            onClick={() =>
+                              setFormSlotRows((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        className="lv-admin-btn"
+                        style={{ alignSelf: 'flex-start', marginTop: '4px' }}
+                        onClick={() =>
+                          setFormSlotRows((prev) => [
+                            ...prev,
+                            {
+                              label: '',
+                              maxPeople: drawer.type === 'event' ? '10' : '1',
+                            },
+                          ])
+                        }
+                      >
+                        {drawer.type === 'event'
+                          ? '+ ADD SESSION SLOT'
+                          : '+ ADD TIME SLOT'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {drawer.type === 'in-store-service' && (
+                    <div className="lv-admin-field">
+                      <label className="lv-admin-label">
+                        BLOCKED DATES (YYYY-MM-DD, ONE PER LINE — OPTIONAL)
+                      </label>
+                      <textarea
+                        rows={2}
+                        className="lv-admin-input"
+                        placeholder="2027-01-26"
+                        value={formBlockedDates}
+                        onChange={(e) => setFormBlockedDates(e.target.value)}
+                      />
+                    </div>
+                  )}
+                </>
               )}
 
               <button

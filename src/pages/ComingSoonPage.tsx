@@ -5,6 +5,7 @@ interface ComingSoonPageProps {
   titleLight: string
   titleThin: string
   subtitle: string
+  subtitleExtra?: string
   description: string
 }
 
@@ -12,6 +13,7 @@ export function ComingSoonPage({
   titleLight,
   titleThin,
   subtitle,
+  subtitleExtra,
   description,
 }: ComingSoonPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
@@ -33,12 +35,17 @@ export function ComingSoonPage({
         >
           <span className="store-meta-light">LOTUS VEDA</span>
           <span className="store-meta-light">{subtitle}</span>
+          {subtitleExtra && (
+            <span className="store-meta-light">{subtitleExtra}</span>
+          )}
         </div>
       </section>
 
       <section className="coming-soon-body" data-reveal>
         <p className="coming-soon-label">COMING SOON</p>
-        <p className="coming-soon-copy">{description}</p>
+        <p className="coming-soon-copy" style={{ whiteSpace: 'pre-line' }}>
+          {description}
+        </p>
       </section>
     </main>
   )

@@ -30,7 +30,7 @@ const MOBILE_SECONDARY_LINKS = [
     href: 'https://www.instagram.com/lotusveda/',
     isRoute: false,
   },
-  { label: 'CONNECT', href: '/connect', isRoute: true },
+  { label: 'CONTACT US', href: '/connect', isRoute: true },
 ]
 
 interface HeaderProps {
