@@ -195,7 +195,8 @@ export function ShopPage() {
                   </div>
 
                   <div className="giftcard-back-art-love">
-                    <p>Love, {fromName.trim() || ''}</p>
+                    <p>Love,</p>
+                    {fromName.trim() && <p>{fromName.trim()}</p>}
                   </div>
                 </div>
               </div>
