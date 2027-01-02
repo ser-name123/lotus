@@ -10,6 +10,7 @@ interface EmailRequest {
     summaryLines?: string[]
     orderRef?: string
     notifyTeam?: boolean
+    teamRecipients?: string[]
   }
 }
 
@@ -91,6 +92,12 @@ export default async function handler(req: EmailRequest, res: EmailResponse) {
     : []
   const orderRef = req.body?.orderRef?.trim()
   const notifyTeam = req.body?.notifyTeam !== false
+  const rawTeam = Array.isArray(req.body?.teamRecipients)
+    ? req.body!.teamRecipients.map((e) => String(e).trim()).filter(Boolean)
+    : []
+  const teamRecipients = Array.from(
+    new Set(rawTeam.length > 0 ? rawTeam : [smtpUser]),
+  )
 
   try {
     const transporter = nodemailer.createTransport({
@@ -123,11 +130,11 @@ export default async function handler(req: EmailRequest, res: EmailResponse) {
       )
     }
 
-    if (notifyTeam) {
+    if (notifyTeam && teamRecipients.length > 0) {
       jobs.push(
         transporter.sendMail({
           from: `Lotus Veda Website <${smtpUser}>`,
-          to: smtpUser,
+          to: teamRecipients.join(', '),
           replyTo: to || smtpUser,
           subject: `[LV Team] ${subject}`,
           html: buildEmailHtml({

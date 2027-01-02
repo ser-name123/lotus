@@ -3,6 +3,7 @@ import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCurrency } from '../context/CurrencyContext'
 import { useCart } from '../context/CartContext'
 import { createGiftCardOrder } from '../lib/db'
+import { sendNotificationEmail } from '../lib/email'
 import { saveCheckoutSession, splitFullName } from '../lib/checkoutSession'
 import {
   CartAddedDrawer,
@@ -95,6 +96,22 @@ export function ShopPage({ onNavigate }: ShopPageProps) {
       delivery_date: deliveryDate,
       valid_upto: getValidUptoIso(deliveryDate),
     }).catch(() => {})
+
+    sendNotificationEmail({
+      to: recipientEmail.trim(),
+      subject: `Lotus Veda Gift Card · ${code}`,
+      customerName: fromName.trim() || toName.trim() || 'Guest',
+      heading: 'Lotus Veda Gift Card Confirmed',
+      orderRef: code,
+      summaryLines: [
+        `Amount: ₹${amount.toLocaleString('en-IN')}.00`,
+        `From: ${fromName}`,
+        `To: ${toName}`,
+        `Delivery Date: ${formatDisplayDate(deliveryDate)}`,
+        ...(recipientWhatsApp.trim() ? [`WhatsApp: ${recipientWhatsApp.trim()}`] : []),
+        ...(message.trim() ? [`Message: ${message.trim()}`] : []),
+      ],
+    })
   }
 
   const handleSubmitGiftCard = async (e: FormEvent<HTMLFormElement>) => {

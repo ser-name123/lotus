@@ -17,6 +17,7 @@ import {
   fetchEventBookedSeats,
   fetchEvents,
 } from '../lib/db'
+import { sendNotificationEmail } from '../lib/email'
 
 const TOTAL_SEATS_PER_SESSION = 10
 
@@ -182,6 +183,21 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
     setConfirmedSession(selectedSession)
     setPaymentId(rzpPaymentId ?? null)
     const code = `LV-${Math.floor(100000 + Math.random() * 900000)}`
+    sendNotificationEmail({
+      to: attendeeEmail.trim(),
+      subject: `Event Registration Confirmed · ${code}`,
+      customerName: attendeeName.trim(),
+      heading: 'Event Registration Confirmed',
+      orderRef: code,
+      summaryLines: [
+        `Event: ${event.title}`,
+        `Session: ${selectedSession}`,
+        `Seats: ${seats}`,
+        `Amount: ${totalAmount > 0 ? `₹${totalAmount.toLocaleString('en-IN')}.00` : 'Complimentary'}`,
+        ...(attendeePhone.trim() ? [`Phone / WhatsApp: ${attendeePhone.trim()}`] : []),
+        ...(rzpPaymentId ? [`Payment ID: ${rzpPaymentId}`] : []),
+      ],
+    })
     setSubmittedRef(code)
     setSeats(1)
   }

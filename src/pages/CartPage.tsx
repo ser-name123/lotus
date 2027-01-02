@@ -9,6 +9,7 @@ import { useCart } from '../context/CartContext'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { isRazorpayEnabledFor } from '../lib/razorpay'
 import { createServicePackageOrder } from '../lib/db'
+import { sendNotificationEmail } from '../lib/email'
 import { saveCheckoutSession, splitFullName } from '../lib/checkoutSession'
 
 function getTodayIso() {
@@ -105,6 +106,20 @@ export function CartPage({ onNavigate }: CartPageProps) {
       })),
       estimated_total_inr: estimatedTotal,
     }).catch(() => {})
+
+    sendNotificationEmail({
+      to: guestEmail.trim(),
+      subject: `Garment Care Request · ${code}`,
+      customerName: guestName.trim(),
+      heading: 'Garment Care Request Received',
+      orderRef: code,
+      summaryLines: [
+        `Handover: ${handoverSummary}`,
+        ...(guestWhatsApp.trim() ? [`Phone / WhatsApp: ${guestWhatsApp.trim()}`] : []),
+        ...(combinedNote ? [`Details: ${combinedNote}`] : []),
+        ...items.map((c) => `• ${c.number} ${c.name} × ${c.quantity} (${c.priceLabel})`),
+      ],
+    })
   }
 
   const handleCheckoutSubmit = async (e: FormEvent<HTMLFormElement>) => {

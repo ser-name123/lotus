@@ -295,6 +295,8 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [passwordBusy, setPasswordBusy] = useState(false)
+  const [newReceiverEmail, setNewReceiverEmail] = useState('')
+  const [savingReceivers, setSavingReceivers] = useState(false)
 
   // Drawer Editor State
   const [drawer, setDrawer] = useState<DrawerMode | null>(null)
@@ -368,6 +370,10 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
           ...rest,
           header_config: rest.header_config || DEFAULT_HEADER_CONFIG,
           footer_config: rest.footer_config || DEFAULT_FOOTER_CONFIG,
+          notification_emails:
+            rest.notification_emails && rest.notification_emails.length > 0
+              ? rest.notification_emails
+              : ['services@lotusveda.in'],
         })
       }
       if (rzp) setRzpConfig(rzp)
@@ -3231,7 +3237,8 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
           {/* 11. SINGLE-ADMIN PROFILE & SECURITY MANAGEMENT */}
           {activeSection === 'profile' && (
             <div className="lv-admin-settings-grid">
-              {/* Left Column: Editable Profile & Photo */}
+              {/* Left Column: Editable Profile + Notification Receiver Emails */}
+              <div className="lv-admin-form">
               <form
                 className="lv-admin-panel lv-admin-form"
                 onSubmit={async (e) => {
@@ -3388,6 +3395,168 @@ export function AdminApp({ currentPath, onNavigate }: AdminAppProps) {
                   {profileSaving ? 'SAVING PROFILE...' : 'SAVE PROFILE'}
                 </button>
               </form>
+
+              {/* Notification Receiver Emails Panel (Multiple Recipients) */}
+              <div className="lv-admin-panel lv-admin-form">
+                <h2 className="lv-admin-panel-title">
+                  NOTIFICATION RECEIVER EMAILS
+                </h2>
+                <p className="lv-admin-cell-sub" style={{ marginTop: '-8px' }}>
+                  Orders, appointments, gift cards &amp; repair enquiry alerts
+                  sent from <strong>services@lotusveda.in</strong> will be
+                  delivered to every email listed below.
+                </p>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}
+                >
+                  {(
+                    siteSettings.notification_emails &&
+                    siteSettings.notification_emails.length > 0
+                      ? siteSettings.notification_emails
+                      : ['services@lotusveda.in']
+                  ).map((emailAddr) => (
+                    <div
+                      key={emailAddr}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '8px 12px',
+                        border: '1px solid rgba(0,0,0,0.14)',
+                        fontSize: '13px',
+                      }}
+                    >
+                      <span>{emailAddr}</span>
+                      <button
+                        type="button"
+                        className="lv-admin-text-btn"
+                        onClick={() => {
+                          const current =
+                            siteSettings.notification_emails ?? [
+                              'services@lotusveda.in',
+                            ]
+                          setSiteSettings((prev) => ({
+                            ...prev,
+                            notification_emails: current.filter(
+                              (e) => e !== emailAddr,
+                            ),
+                          }))
+                        }}
+                      >
+                        REMOVE
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '10px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <input
+                    type="email"
+                    placeholder="Add receiver email (e.g. team@lotusveda.in)"
+                    className="lv-admin-input"
+                    value={newReceiverEmail}
+                    onChange={(e) => setNewReceiverEmail(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        const cleaned = newReceiverEmail.trim().toLowerCase()
+                        if (!cleaned || !cleaned.includes('@')) return
+                        const current =
+                          siteSettings.notification_emails ?? [
+                            'services@lotusveda.in',
+                          ]
+                        if (!current.includes(cleaned)) {
+                          setSiteSettings((prev) => ({
+                            ...prev,
+                            notification_emails: [...current, cleaned],
+                          }))
+                        }
+                        setNewReceiverEmail('')
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="lv-admin-btn"
+                    style={{ whiteSpace: 'nowrap' }}
+                    onClick={() => {
+                      const cleaned = newReceiverEmail.trim().toLowerCase()
+                      if (!cleaned || !cleaned.includes('@')) {
+                        setToast('Please enter a valid email address.')
+                        return
+                      }
+                      const current =
+                        siteSettings.notification_emails ?? [
+                          'services@lotusveda.in',
+                        ]
+                      if (!current.includes(cleaned)) {
+                        setSiteSettings((prev) => ({
+                          ...prev,
+                          notification_emails: [...current, cleaned],
+                        }))
+                      }
+                      setNewReceiverEmail('')
+                    }}
+                  >
+                    + ADD EMAIL
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="lv-admin-btn lv-admin-btn--solid"
+                  disabled={savingReceivers}
+                  onClick={async () => {
+                    setSavingReceivers(true)
+                    try {
+                      const cleanedList = Array.from(
+                        new Set(
+                          (siteSettings.notification_emails ?? [])
+                            .map((e) => e.trim().toLowerCase())
+                            .filter(Boolean),
+                        ),
+                      )
+                      const nextSettings = {
+                        ...siteSettings,
+                        notification_emails:
+                          cleanedList.length > 0
+                            ? cleanedList
+                            : ['services@lotusveda.in'],
+                      }
+                      setSiteSettings(nextSettings)
+                      await adminSaveSiteSettings(nextSettings)
+                      setToast(
+                        `Saved ${nextSettings.notification_emails.length} receiver email(s) to database.`,
+                      )
+                    } catch (err) {
+                      setToast(
+                        err instanceof Error
+                          ? err.message
+                          : 'Failed to save receiver emails.',
+                      )
+                    } finally {
+                      setSavingReceivers(false)
+                    }
+                  }}
+                >
+                  {savingReceivers
+                    ? 'SAVING RECEIVER EMAILS...'
+                    : 'SAVE RECEIVER EMAILS'}
+                </button>
+              </div>
+              </div>
 
               {/* Right Column: Password Security & Account Session */}
               <div className="lv-admin-form">

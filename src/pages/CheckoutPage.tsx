@@ -181,9 +181,18 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
       clearCart()
     }
 
+    clearCart()
     clearCheckoutSession()
     setSession(null)
     const customerEmail = email || activeSession.prefill.email
+    const gcPayload =
+      activeSession.type === 'gift-card'
+        ? (activeSession.payload as {
+            to_name?: string
+            recipient_email?: string
+            delivery_date?: string
+          })
+        : null
     sendNotificationEmail({
       to: customerEmail,
       subject: `Order Confirmed · ${activeSession.orderRef}`,
@@ -196,6 +205,13 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
         ...(rzpPaymentId ? [`Payment ID: ${rzpPaymentId}`] : []),
         ...(phone ? [`Phone / WhatsApp: ${phone}`] : []),
         ...(deliverySummary ? [`Address: ${deliverySummary}`] : []),
+        ...(gcPayload?.to_name
+          ? [
+              `Gift Recipient: ${gcPayload.to_name}${
+                gcPayload.recipient_email ? ` (${gcPayload.recipient_email})` : ''
+              }`,
+            ]
+          : []),
         ...activeSession.items.map(
           (i) => `• ${i.title} (${i.subtitle}) × ${i.quantity} — ₹${i.amountInr.toLocaleString('en-IN')}`,
         ),

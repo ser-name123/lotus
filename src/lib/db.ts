@@ -197,6 +197,7 @@ export interface DbSiteSettings {
   header_config?: HeaderConfig
   footer_emblem_url?: string
   footer_config?: FooterConfig
+  notification_emails?: string[]
 }
 
 // ============================================================================
