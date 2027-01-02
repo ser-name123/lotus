@@ -13,6 +13,7 @@ import { ShopPage } from './pages/ShopPage'
 import { ServicePackagesPage } from './pages/ServicePackagesPage'
 import { ServicePackageDetailPage } from './pages/ServicePackageDetailPage'
 import { CartPage } from './pages/CartPage'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { PeoplePage } from './pages/PeoplePage'
 import { AboutPage } from './pages/AboutPage'
@@ -94,6 +95,7 @@ function App() {
     currentPath === '/service-packages' ||
     isServicePackageDetail ||
     currentPath === '/cart' ||
+    currentPath === '/checkout' ||
     currentPath === '/reworn-garments' ||
     currentPath === '/one-of-a-kind' ||
     currentPath === '/people' ||
@@ -120,7 +122,7 @@ function App() {
       return <EventRegisterPage slug={slug} onNavigate={navigate} />
     }
     if (currentPath === '/shop' || currentPath === '/gift-card') {
-      return <ShopPage />
+      return <ShopPage onNavigate={navigate} />
     }
     if (currentPath === '/service-packages') {
       return <ServicePackagesPage onNavigate={navigate} />
@@ -131,6 +133,9 @@ function App() {
     }
     if (currentPath === '/cart') {
       return <CartPage onNavigate={navigate} />
+    }
+    if (currentPath === '/checkout') {
+      return <CheckoutPage onNavigate={navigate} />
     }
     if (currentPath === '/reworn-garments') {
       return (
@@ -178,6 +183,16 @@ function App() {
     return (
       <CurrencyProvider>
         <AdminApp currentPath={currentPath} onNavigate={navigate} />
+      </CurrencyProvider>
+    )
+  }
+
+  if (currentPath === '/checkout') {
+    return (
+      <CurrencyProvider>
+        <CartProvider>
+          <CheckoutPage onNavigate={navigate} />
+        </CartProvider>
       </CurrencyProvider>
     )
   }

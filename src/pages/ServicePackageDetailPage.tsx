@@ -8,6 +8,11 @@ import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCart } from '../context/CartContext'
 import { fetchServicePackages } from '../lib/db'
 import {
+  CartAddedDrawer,
+  type CartDrawerPreviewItem,
+} from '../components/CartAddedDrawer'
+import { saveCheckoutSession } from '../lib/checkoutSession'
+import {
   DEFAULT_SERVICE_PACKAGES,
   mapDbServicePackage,
   splitDescriptionParagraphs,
@@ -30,6 +35,10 @@ export function ServicePackageDetailPage({
   )
   const [quantity, setQuantity] = useState(1)
   const [addedCount, setAddedCount] = useState<number | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerItem, setDrawerItem] = useState<CartDrawerPreviewItem | null>(
+    null,
+  )
 
   useEffect(() => {
     setQuantity(1)
@@ -71,6 +80,42 @@ export function ServicePackageDetailPage({
       quantity,
     )
     setAddedCount(quantity)
+    const total = (pkg.unitPriceInr ?? 0) * quantity
+    saveCheckoutSession({
+      type: 'service-packages',
+      orderRef: `LV-GCARE-${Math.floor(100000 + Math.random() * 900000)}`,
+      amountInr: total,
+      description: `${pkg.number} ${pkg.name} (${quantity} ${quantity === 1 ? 'garment' : 'garments'})`,
+      returnPath: '/service-packages',
+      items: [
+        {
+          title: `${pkg.number} ${pkg.name}`,
+          subtitle: `${pkg.subtitle} · ${quantity} ${quantity === 1 ? 'garment' : 'garments'}`,
+          quantity,
+          amountInr: total,
+        },
+      ],
+      prefill: { firstName: '', lastName: '', email: '', phone: '' },
+      payload: {
+        handover_mode: 'Drop off at Jaipur store',
+        garment_note: '',
+        items: [
+          {
+            id: pkg.id,
+            name: `${pkg.number} ${pkg.name}`,
+            quantity,
+            priceLabel: pkg.priceLabel,
+          },
+        ],
+      },
+    })
+    setDrawerItem({
+      title: `${pkg.number} ${pkg.name}`,
+      priceText:
+        total > 0 ? `Rs.${total.toLocaleString('en-IN')}` : pkg.priceLabel,
+      metaText: `${pkg.subtitle} · ${quantity} ${quantity === 1 ? 'garment' : 'garments'}`,
+    })
+    setDrawerOpen(true)
   }
 
   return (
@@ -214,6 +259,20 @@ export function ServicePackageDetailPage({
           </div>
         </aside>
       </section>
+
+      <CartAddedDrawer
+        open={drawerOpen}
+        item={drawerItem}
+        onClose={() => setDrawerOpen(false)}
+        onCheckout={() => {
+          setDrawerOpen(false)
+          onNavigate('/checkout')
+        }}
+        onViewCart={() => {
+          setDrawerOpen(false)
+          onNavigate('/cart')
+        }}
+      />
     </main>
   )
 }

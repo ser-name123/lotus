@@ -7,8 +7,9 @@ import {
 } from 'react'
 import { useCart } from '../context/CartContext'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
+import { isRazorpayEnabledFor } from '../lib/razorpay'
 import { createServicePackageOrder } from '../lib/db'
+import { saveCheckoutSession, splitFullName } from '../lib/checkoutSession'
 
 function getTodayIso() {
   const now = new Date()
@@ -54,7 +55,7 @@ export function CartPage({ onNavigate }: CartPageProps) {
   const [orderRef, setOrderRef] = useState('')
   const [paymentId, setPaymentId] = useState<string | null>(null)
   const [paymentError, setPaymentError] = useState('')
-  const [isPaying, setIsPaying] = useState(false)
+  const [isPaying] = useState(false)
   const [confirmedCount, setConfirmedCount] = useState(0)
 
   const isRefreshOnly =
@@ -113,34 +114,46 @@ export function CartPage({ onNavigate }: CartPageProps) {
     const code = `LV-GCARE-${Math.floor(100000 + Math.random() * 900000)}`
     const countSnapshot = totalItems
 
-    if (isRazorpayEnabledFor('service-packages') && estimatedTotal > 0) {
-      setIsPaying(true)
-      try {
-        const result = await openRazorpayCheckout({
-          amountInr: estimatedTotal,
-          description: `Lotus Veda Garment Care (${countSnapshot} ${countSnapshot === 1 ? 'garment' : 'garments'})`,
-          receipt: code,
-          prefill: {
-            name: guestName,
-            email: guestEmail,
-            contact: guestWhatsApp,
-          },
-          notes: {
-            type: 'service_package',
-            handover: handoverMode,
-          },
-        })
-        saveOrderToDb(code)
-        setPaymentId(result.paymentId)
-        setConfirmedCount(countSnapshot)
-        setOrderRef(code)
-        clearCart()
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Payment failed'
-        if (msg !== 'PAYMENT_CANCELLED') setPaymentError(msg)
-      } finally {
-        setIsPaying(false)
-      }
+    if (estimatedTotal > 0) {
+      const { firstName, lastName } = splitFullName(guestName)
+      const handoverSummary = isPickupSelected
+        ? `${handoverMode} · ${pickupDate} (${pickupTime})`
+        : handoverMode
+      const combinedNote = isPickupSelected
+        ? `Pick-up Address: ${pickupAddress.trim()}${garmentNote.trim() ? ` | Note: ${garmentNote.trim()}` : ''}`
+        : garmentNote.trim()
+
+      saveCheckoutSession({
+        type: 'service-packages',
+        orderRef: code,
+        amountInr: estimatedTotal,
+        description: `Lotus Veda Garment Care (${countSnapshot} ${countSnapshot === 1 ? 'garment' : 'garments'})`,
+        returnPath: '/service-packages',
+        items: items.map((c) => ({
+          title: `${c.number} ${c.name}`,
+          subtitle: `${c.subtitle} · ${handoverMode}`,
+          quantity: c.quantity,
+          amountInr: (c.unitPriceInr ?? 0) * c.quantity,
+        })),
+        prefill: {
+          firstName,
+          lastName,
+          email: guestEmail,
+          phone: guestWhatsApp,
+          address: isPickupSelected ? pickupAddress.trim() : '',
+        },
+        payload: {
+          handover_mode: handoverSummary,
+          garment_note: combinedNote,
+          items: items.map((c) => ({
+            id: c.id,
+            name: `${c.number} ${c.name}`,
+            quantity: c.quantity,
+            priceLabel: c.priceLabel,
+          })),
+        },
+      })
+      onNavigate('/checkout')
       return
     }
 

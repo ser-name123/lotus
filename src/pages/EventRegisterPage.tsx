@@ -6,7 +6,8 @@ import {
 } from 'react'
 import { getUpcomingEventBySlug, type UpcomingEventItem } from '../data/events'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
+import { isRazorpayEnabledFor } from '../lib/razorpay'
+import { saveCheckoutSession, splitFullName } from '../lib/checkoutSession'
 import {
   createEventRegistration,
   fetchEventBookedSeats,
@@ -61,7 +62,7 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
   const [lastBookedSeats, setLastBookedSeats] = useState(1)
   const [paymentId, setPaymentId] = useState<string | null>(null)
   const [paymentError, setPaymentError] = useState('')
-  const [isPaying, setIsPaying] = useState(false)
+  const [isPaying] = useState(false)
 
   useEffect(() => {
     fetchEvents().then((rows) => {
@@ -181,32 +182,37 @@ export function EventRegisterPage({ slug, onNavigate }: EventRegisterPageProps) 
     if (isSoldOut || seats > availableSeats || isPaying) return
     setPaymentError('')
 
-    if (isRazorpayEnabledFor('events') && totalAmount > 0) {
-      setIsPaying(true)
-      try {
-        const result = await openRazorpayCheckout({
-          amountInr: totalAmount,
-          description: `${event.title} (${seats} ${seats === 1 ? 'seat' : 'seats'})`,
-          receipt: `evt_${slug.slice(0, 18)}_${Date.now()}`,
-          prefill: {
-            name: attendeeName,
-            email: attendeeEmail,
-            contact: attendeePhone,
+    if (totalAmount > 0) {
+      const code = `LV-${Math.floor(100000 + Math.random() * 900000)}`
+      const { firstName, lastName } = splitFullName(attendeeName)
+      saveCheckoutSession({
+        type: 'event',
+        orderRef: code,
+        amountInr: totalAmount,
+        description: `${event.title} (${seats} ${seats === 1 ? 'seat' : 'seats'})`,
+        returnPath: '/events',
+        items: [
+          {
+            title: event.title,
+            subtitle: `${selectedSession} · ${seats} ${seats === 1 ? 'seat' : 'seats'}`,
+            quantity: seats,
+            amountInr: totalAmount,
+            image: event.image,
           },
-          notes: {
-            type: 'event_ticket',
-            event_slug: slug,
-            session: selectedSession,
-            seats: String(seats),
-          },
-        })
-        finalizeBooking(result.paymentId)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Payment failed'
-        if (msg !== 'PAYMENT_CANCELLED') setPaymentError(msg)
-      } finally {
-        setIsPaying(false)
-      }
+        ],
+        prefill: {
+          firstName,
+          lastName,
+          email: attendeeEmail,
+          phone: attendeePhone,
+        },
+        payload: {
+          event_slug: slug,
+          session_label: selectedSession,
+          seats,
+        },
+      })
+      onNavigate('/checkout')
       return
     }
 

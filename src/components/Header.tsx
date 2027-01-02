@@ -6,6 +6,7 @@ import {
 } from 'react'
 import { fetchSiteSettings, type HeaderConfig } from '../lib/db'
 import { useCart } from '../context/CartContext'
+import { CartAddedDrawer } from './CartAddedDrawer'
 
 const DEFAULT_HEADER_CONFIG: HeaderConfig = {
   eventsLabel: 'EVENTS',
@@ -40,6 +41,7 @@ interface HeaderProps {
 
 export function Header({ currentPath, onNavigate }: HeaderProps) {
   const { totalItems } = useCart()
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false)
   const [logoUrl, setLogoUrl] = useState('/assets/lotus-veda-logo.png')
   const [headerCfg, setHeaderCfg] = useState<HeaderConfig>(DEFAULT_HEADER_CONFIG)
   const [shopMenuOpen, setShopMenuOpen] = useState(false)
@@ -186,14 +188,14 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
 
         <div className="header-right">
           {totalItems > 0 && (
-            <a
-              href="/cart"
-              className={`nav-link${currentPath === '/cart' ? ' is-active' : ''}`}
+            <button
+              type="button"
+              className={`nav-link nav-link--trigger${currentPath === '/cart' ? ' is-active' : ''}`}
               data-text={`CART (${totalItems})`}
-              onClick={(e) => handleRouteClick(e, '/cart')}
+              onClick={() => setCartDrawerOpen(true)}
             >
               CART ({totalItems})
-            </a>
+            </button>
           )}
 
           <a
@@ -332,6 +334,20 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
           </div>
         </div>
       </aside>
+
+      <CartAddedDrawer
+        open={cartDrawerOpen}
+        item={null}
+        onClose={() => setCartDrawerOpen(false)}
+        onCheckout={() => {
+          setCartDrawerOpen(false)
+          onNavigate('/checkout')
+        }}
+        onViewCart={() => {
+          setCartDrawerOpen(false)
+          onNavigate('/cart')
+        }}
+      />
     </>
   )
 }

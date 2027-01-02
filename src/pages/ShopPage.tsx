@@ -1,8 +1,13 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { useCurrency } from '../context/CurrencyContext'
-import { isRazorpayEnabledFor, openRazorpayCheckout } from '../lib/razorpay'
+import { useCart } from '../context/CartContext'
 import { createGiftCardOrder } from '../lib/db'
+import { saveCheckoutSession, splitFullName } from '../lib/checkoutSession'
+import {
+  CartAddedDrawer,
+  type CartDrawerPreviewItem,
+} from '../components/CartAddedDrawer'
 
 const MIN_AMOUNT = 2500
 const MAX_AMOUNT = 100000
@@ -37,11 +42,20 @@ function getTodayIso() {
   return `${y}-${m}-${d}`
 }
 
-export function ShopPage() {
+interface ShopPageProps {
+  onNavigate?: (path: string) => void
+}
+
+export function ShopPage({ onNavigate }: ShopPageProps) {
   const pageRef = useScrollReveal<HTMLElement>()
   const { formatPrice } = useCurrency()
+  const { addItem } = useCart()
 
   const [step, setStep] = useState<'value' | 'details' | 'confirmed'>('value')
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerItem, setDrawerItem] = useState<CartDrawerPreviewItem | null>(
+    null,
+  )
   const [amount, setAmount] = useState(MIN_AMOUNT)
 
   const [fromName, setFromName] = useState('')
@@ -53,7 +67,7 @@ export function ShopPage() {
   const [referenceCode, setReferenceCode] = useState('')
   const [paymentId, setPaymentId] = useState<string | null>(null)
   const [paymentError, setPaymentError] = useState('')
-  const [isPaying, setIsPaying] = useState(false)
+  const [isPaying] = useState(false)
 
   const sliderPercent =
     ((amount - MIN_AMOUNT) / (MAX_AMOUNT - MIN_AMOUNT)) * 100
@@ -89,35 +103,54 @@ export function ShopPage() {
     setPaymentError('')
     const code = `LV-GC-${Math.floor(100000 + Math.random() * 900000)}`
 
-    if (isRazorpayEnabledFor('gift-cards')) {
-      setIsPaying(true)
-      try {
-        const result = await openRazorpayCheckout({
-          amountInr: amount,
-          description: `Lotus Veda Gift Card for ${toName}`,
-          receipt: code,
-          prefill: {
-            name: fromName,
-            email: recipientEmail,
-            contact: recipientWhatsApp,
+    if (onNavigate) {
+      const { firstName, lastName } = splitFullName(fromName)
+      saveCheckoutSession({
+        type: 'gift-card',
+        orderRef: code,
+        amountInr: amount,
+        description: `Lotus Veda Gift Card for ${toName}`,
+        returnPath: '/shop',
+        items: [
+          {
+            title: 'Lotus Veda Gift Card',
+            subtitle: `For ${toName} · Delivery ${formatDisplayDate(deliveryDate)}`,
+            quantity: 1,
+            amountInr: amount,
+            image: '/assets/gift-card-back.jpg',
           },
-          notes: {
-            type: 'gift_card',
-            from: fromName,
-            to: toName,
-            delivery_date: deliveryDate,
-          },
-        })
-        persistGiftCard(code)
-        setPaymentId(result.paymentId)
-        setReferenceCode(code)
-        setStep('confirmed')
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Payment failed'
-        if (msg !== 'PAYMENT_CANCELLED') setPaymentError(msg)
-      } finally {
-        setIsPaying(false)
-      }
+        ],
+        prefill: {
+          firstName,
+          lastName,
+          email: recipientEmail,
+          phone: recipientWhatsApp,
+        },
+        payload: {
+          from_name: fromName,
+          to_name: toName,
+          recipient_email: recipientEmail,
+          recipient_whatsapp: recipientWhatsApp,
+          message,
+          delivery_date: deliveryDate,
+          valid_upto: getValidUptoIso(deliveryDate),
+        },
+      })
+      addItem({
+        id: `gift-card-${amount}-${toName.trim().toLowerCase() || 'guest'}`,
+        number: 'GC.',
+        name: 'GIFT CARD',
+        subtitle: `For ${toName.trim() || 'Recipient'}`,
+        priceLabel: `₹${amount.toLocaleString('en-IN')}`,
+        unitPriceInr: amount,
+      })
+      setDrawerItem({
+        title: 'Lotus Veda Gift Card',
+        priceText: `Rs.${amount.toLocaleString('en-IN')}`,
+        metaText: `For ${toName.trim() || 'Recipient'} · ${formatDisplayDate(deliveryDate)}`,
+        image: '/assets/gift-card-back.jpg',
+      })
+      setDrawerOpen(true)
       return
     }
 
@@ -430,11 +463,7 @@ export function ShopPage() {
                 className="giftcard-add-btn"
                 disabled={isPaying}
               >
-                {isPaying
-                  ? 'OPENING RAZORPAY...'
-                  : isRazorpayEnabledFor('gift-cards')
-                    ? `PAY ${formatPrice(amount, true)}`
-                    : 'ADD'}
+                ADD TO CART
               </button>
             </form>
           )}
@@ -464,6 +493,20 @@ export function ShopPage() {
           )}
         </div>
       </section>
+
+      <CartAddedDrawer
+        open={drawerOpen}
+        item={drawerItem}
+        onClose={() => setDrawerOpen(false)}
+        onCheckout={() => {
+          setDrawerOpen(false)
+          onNavigate?.('/checkout')
+        }}
+        onViewCart={() => {
+          setDrawerOpen(false)
+          onNavigate?.('/cart')
+        }}
+      />
     </main>
   )
 }
