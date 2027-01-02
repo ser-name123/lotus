@@ -6,6 +6,7 @@ import {
   fetchBookedAppointmentSlots,
   fetchInStoreServices,
 } from '../lib/db'
+import { sendNotificationEmail } from '../lib/email'
 
 const ALL_TIME_SLOTS = [
   '11:00 AM - 1:00 PM',
@@ -384,6 +385,20 @@ export function InStoreServicesPage({ onNavigate }: InStoreServicesPageProps) {
       preferred_slot: bookedSlotNow,
       note: guestNote,
     }).catch(() => {})
+    sendNotificationEmail({
+      to: guestEmail.trim(),
+      subject: `Appointment Request · ${selectedService.title}`,
+      customerName: guestName.trim(),
+      heading: 'In-Store Appointment Request Received',
+      summaryLines: [
+        `Service: ${selectedService.number} ${selectedService.title}`,
+        `Date: ${preferredDate}`,
+        `Time Slot: ${bookedSlotNow}`,
+        `Mobile: ${guestPhone.trim()}`,
+        ...(guestNote.trim() ? [`Note: ${guestNote.trim()}`] : []),
+        'Our Jaipur store team will confirm your appointment shortly.',
+      ],
+    })
     setEnquirySubmitted(true)
   }
 

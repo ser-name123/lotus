@@ -13,6 +13,7 @@ import {
   fetchSiteSettings,
   uploadRepairEnquiryPhoto,
 } from '../lib/db'
+import { sendNotificationEmail } from '../lib/email'
 import {
   DEFAULT_SERVICE_PACKAGES,
   isBookablePackage,
@@ -36,7 +37,7 @@ export function ServicePackagesPage({ onNavigate }: ServicePackagesPageProps) {
   const [packages, setPackages] = useState<ServicePackageItem[]>(
     DEFAULT_SERVICE_PACKAGES,
   )
-  const [contactEmail, setContactEmail] = useState('lotus.veda@yahoo.com')
+  const [contactEmail, setContactEmail] = useState('services@lotusveda.in')
   const [showTopBtn, setShowTopBtn] = useState(false)
 
   // 02. REPAIR Enquiry Modal State
@@ -139,6 +140,21 @@ export function ServicePackagesPage({ onNavigate }: ServicePackagesPageProps) {
       if (!ok) {
         throw new Error('Could not save enquiry. Please try again.')
       }
+      sendNotificationEmail({
+        to: repairEmail.trim(),
+        subject: `Repair Enquiry Received · ${refCode}`,
+        customerName: repairName.trim(),
+        heading: 'Garment Repair Enquiry Received',
+        orderRef: refCode,
+        summaryLines: [
+          `Mobile: ${repairMobile.trim()}`,
+          `Photos Attached: ${uploadedUrls.length}`,
+          ...(repairComment.trim()
+            ? [`Comment: ${repairComment.trim()}`]
+            : []),
+          'Our Jaipur studio team will assess your garment and share the estimated cost before proceeding.',
+        ],
+      })
       setRepairRef(refCode)
     } catch (err) {
       setRepairError(

@@ -15,6 +15,7 @@ import {
   createGiftCardOrder,
   createServicePackageOrder,
 } from '../lib/db'
+import { sendNotificationEmail } from '../lib/email'
 import { useCart } from '../context/CartContext'
 
 const INDIAN_STATES = [
@@ -182,12 +183,30 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
 
     clearCheckoutSession()
     setSession(null)
+    const customerEmail = email || activeSession.prefill.email
+    sendNotificationEmail({
+      to: customerEmail,
+      subject: `Order Confirmed · ${activeSession.orderRef}`,
+      customerName: fullName,
+      heading: 'Thank you for your order',
+      orderRef: activeSession.orderRef,
+      summaryLines: [
+        `Order: ${activeSession.description}`,
+        `Amount Paid: ₹${activeSession.amountInr.toLocaleString('en-IN')}.00`,
+        ...(rzpPaymentId ? [`Payment ID: ${rzpPaymentId}`] : []),
+        ...(phone ? [`Phone / WhatsApp: ${phone}`] : []),
+        ...(deliverySummary ? [`Address: ${deliverySummary}`] : []),
+        ...activeSession.items.map(
+          (i) => `• ${i.title} (${i.subtitle}) × ${i.quantity} — ₹${i.amountInr.toLocaleString('en-IN')}`,
+        ),
+      ],
+    })
     setConfirmed({
       orderRef: activeSession.orderRef,
       paymentId: rzpPaymentId ?? null,
       amountInr: activeSession.amountInr,
       customerName: fullName,
-      email: email || activeSession.prefill.email,
+      email: customerEmail,
       returnPath: activeSession.returnPath,
     })
   }
