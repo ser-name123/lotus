@@ -186,8 +186,11 @@ export async function openRazorpayCheckout(
       },
     })
 
-    instance.on('payment.failed', () => {
-      reject(new Error('Payment failed. Please try again.'))
+    instance.on('payment.failed', (resp: unknown) => {
+      const desc = (
+        resp as { error?: { description?: string } } | undefined
+      )?.error?.description
+      reject(new Error(desc || 'Payment failed. Please try again.'))
     })
 
     instance.open()

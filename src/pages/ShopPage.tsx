@@ -137,6 +137,8 @@ export function ShopPage() {
     setMessage('')
     setDeliveryDate(getTodayIso())
     setReferenceCode('')
+    setPaymentId(null)
+    setPaymentError('')
   }
 
   return (
